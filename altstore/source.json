@@ -1,0 +1,41 @@
+{
+  "name": "Lambda Pro",
+  "identifier": "de.famweisenbach.lambdapro.source",
+  "sourceURL": "https://raw.githubusercontent.com/DerSchonWieder303/LambdaTester/main/altstore/source.json",
+  "subtitle": "Lambda-Messwerte per Bluetooth",
+  "description": "AltStore-Classic-Quelle für Lambda Pro von DerSchonWieder303.",
+  "website": "https://github.com/DerSchonWieder303/LambdaTester",
+  "iconURL": "https://raw.githubusercontent.com/DerSchonWieder303/LambdaTester/main/resources/icon.png",
+  "tintColor": "#42D39A",
+  "apps": [
+    {
+      "name": "Lambda Pro",
+      "bundleIdentifier": "de.famweisenbach.lambdapro",
+      "developerName": "DerSchonWieder303",
+      "subtitle": "Live-Anzeige und lokaler Datenlogger",
+      "localizedDescription": "Lambda Pro empfängt die Textausgabe der vorhandenen LCD-Firmware deines Controlduino 01S01V00 mit Arduino UNO R3 über HM-10 Bluetooth Low Energy. Wähle zwischen Digitalanzeige, Rundinstrument, Diagramm und Kompaktansicht. Zeichne Messwerte lokal auf und exportiere sie als CSV. Die Aufzeichnung läuft im Vordergrund. Die vorhandene Sonden- und Heizungsregelung bleibt im Arduino.",
+      "iconURL": "https://raw.githubusercontent.com/DerSchonWieder303/LambdaTester/main/resources/icon.png",
+      "tintColor": "#42D39A",
+      "category": "utilities",
+      "versions": [
+        {
+          "version": "1.0.0",
+          "buildVersion": "1",
+          "date": "2026-12-05",
+          "localizedDescription": "Erste iPhone-Version mit vier Ansichten, BLE-Empfang, lokalem Messarchiv und CSV-Export.",
+          "downloadURL": "https://github.com/DerSchonWieder303/LambdaTester/releases/download/v1.0.0-ios/LambdaPro-iOS-1.0.0.ipa",
+          "size": 914145,
+          "minOSVersion": "14.0",
+          "sha256": "c6626d077a51eb35447ddc854707b0c4b021ef55e2b2aaa24dff87107907980f"
+        }
+      ],
+      "appPermissions": {
+        "entitlements": [],
+        "privacy": {
+          "NSBluetoothAlwaysUsageDescription": "Lambda Pro empfängt Messwerte deines Lambda-Shields über Bluetooth und zeichnet sie auf diesem Gerät auf."
+        }
+      }
+    }
+  ],
+  "news": []
+}

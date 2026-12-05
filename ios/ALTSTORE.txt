@@ -3,8 +3,24 @@ Stand: 05.12.2026
 
 Die IPA ist kompiliert und geprüft. Installation und Signierung auf einem
 echten iPhone wurden auf Wunsch auf später verschoben und sind noch offen.
-Eine öffentliche AltStore-Quelle wurde nicht veröffentlicht. Für den
-manuellen Import in AltStore Classic genügt die lokale IPA.
+AltStore-Classic-Quelle für Lambda Pro:
+https://raw.githubusercontent.com/DerSchonWieder303/LambdaTester/main/altstore/source.json
+Die Quelle enthält die unten geprüfte IPA, den exakten Bluetooth-
+Nutzungstext und keine zusätzlichen Entitlements. Messdaten und Screenshots
+werden nicht veröffentlicht. Der manuelle Import der lokalen IPA bleibt möglich.
+
+Quelle in AltStore Classic hinzufügen
+
+1. AltStore Classic öffnen, Sources wählen und die obige Quellen-URL
+   hinzufügen. Lambda Pro in dieser Quelle auswählen und installieren.
+2. Classic benötigt weiterhin die persönliche Apple-ID-Signierung und
+   einen eingerichteten Signierungs-/Erneuerungsweg. Die Quelle allein
+   signiert keine App und ersetzt nicht die Einrichtung von AltServer.
+3. Nach der Installation Bluetooth erlauben, O2_SHIELD auswählen und
+   zunächst Empfang, kurze Aufnahme und CSV-Export auf dem iPhone prüfen.
+
+Direkte öffentliche IPA:
+https://github.com/DerSchonWieder303/LambdaTester/releases/download/v1.0.0-ios/LambdaPro-iOS-1.0.0.ipa
 
 AltStore PAL ist auf dem iPhone vorhanden
 
@@ -34,7 +50,7 @@ Größe: 914145 Bytes
 SHA256: c6626d077a51eb35447ddc854707b0c4b021ef55e2b2aaa24dff87107907980f
 Bundle-ID: de.famweisenbach.lambdapro
 Version 1.0.0, Build 1, ARM64, App ab iOS 14.0.
-Der aktuelle AltStore-Classic-Client 2.3.1 benötigt iOS ab 17.4.
+AltStore Classic selbst benötigt iOS ab 17.4.
 
 Vorgesehener Installationsweg
 
@@ -63,6 +79,7 @@ PAL-Veröffentlichung von Lambda Pro und Apple-Signierung sind nicht erfolgt.
 
 Offizielle Dokumentation, am 05.12.2026 geprüft:
 https://faq.altstore.io/developers/distribute-with-altstore-classic
+https://faq.altstore.io/developers/make-a-source
 https://faq.altstore.io/developers/distribute-with-altstore-pal
 https://api.altstore.io/source/marketplace.altstore.io?app=com.rileytestut.AltStore
 https://faq.altstore.io/altstore-classic/remote-altservers

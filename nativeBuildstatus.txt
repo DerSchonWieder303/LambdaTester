@@ -40,7 +40,14 @@ iOS
   Keine Signatur und kein Provisioning-Profil. Prüfbericht und Dateien:
   artifacts/mobile/ios/. Persönliche AltStore-Installation: ios/ALTSTORE.txt.
 - Apple-Signierung, Geräteinstallation und echter iPhone-BLE-Test stehen aus.
-  Keine öffentliche AltStore-Quelle veröffentlicht. Details: ios/BUILDING.txt.
+  Die öffentliche AltStore-Classic-Quelle und IPA verwenden diese Adressen:
+  https://raw.githubusercontent.com/DerSchonWieder303/LambdaTester/main/altstore/source.json
+  https://github.com/DerSchonWieder303/LambdaTester/releases/download/v1.0.0-ios/LambdaPro-iOS-1.0.0.ipa
+  Quelle: altstore/source.json, Version 1.0.0/Build 1, minOS 14.0, Größe 914145,
+  SHA256 wie oben. Bluetooth-Privacytext exakt aus der IPA; Entitlements [].
+  Keine Messdaten oder Screenshots in der Quelle. Classic selbst benötigt
+  iOS ab 17.4; die persönliche Signierung bleibt notwendig. Keine PAL-
+  Notarisierung oder App-Store-Veröffentlichung. Details: ios/ALTSTORE.txt.
 
 Validierung
 - AndroidManifest.xml als XML gelesen; neverForLocation und maxSdkVersion=30

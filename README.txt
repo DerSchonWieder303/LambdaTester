@@ -73,7 +73,15 @@ Es liegen eine geprüfte unsignierte ARM64-IPA und ein Xcode-Gerätearchiv vor.
 Der Modus unsigned hat keine Simulator-App gebaut. Die IPA muss vor einer
 iPhone-Installation signiert werden; AltStore Classic/AltServer kann dafür
 die eigene Apple-ID verwenden. Installation und iPhone-BLE-Test stehen aus.
-Eine öffentliche AltStore-Quelle wurde noch nicht veröffentlicht.
+Öffentliche AltStore-Classic-Quelle für Lambda Pro:
+https://raw.githubusercontent.com/DerSchonWieder303/LambdaTester/main/altstore/source.json
+Diese URL in AltStore Classic unter Sources als Quelle hinzufügen und dort
+Lambda Pro installieren. AltStore Classic selbst benötigt iOS ab 17.4.
+Die Quelle enthält die genaue Bluetooth-Berechtigung der IPA. Messdaten
+und Screenshots gehören nicht zur Quelle. Die persönliche Apple-Signierung
+bleibt erforderlich; diese Quelle veröffentlicht Lambda Pro nicht in PAL.
+Direkter IPA-Download:
+https://github.com/DerSchonWieder303/LambdaTester/releases/download/v1.0.0-ios/LambdaPro-iOS-1.0.0.ipa
 Es wurde nichts auf TestFlight oder in den App Store hochgeladen.
 Anleitung: ios/ALTSTORE.txt, ios/BUILDING.txt und tools/build-ios.sh.
 Buildanleitung und überprüfter Gesamtstand: nativeBuildstatus.txt.
