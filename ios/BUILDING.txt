@@ -67,9 +67,12 @@ und Repository-Zugriff müssen für das gewählte Konto verfügbar sein.
 
 Was für eine iPhone-Installation noch fehlt
 
-1. AltStore Classic ist der gewünschte persönliche Installationsweg.
-   Die geprüfte IPA steht lokal bereit; Windows-/iPhone-Einrichtung wurde
-   auf Wunsch auf später verschoben. Anleitung: ios/ALTSTORE.txt.
+1. Der Nutzer verwendet AltStore PAL. Eine direkte PAL-Veröffentlichung
+   benötigt einen kostenpflichtigen Developer-Account, Notarisierung und
+   ein ADP; diese Voraussetzungen fehlen. Alternativ ist AltStore Classic
+   selbst über PAL installierbar und kann die lokale IPA persönlich signieren.
+   Die Windows-/iPhone-Einrichtung wurde auf Wunsch auf später verschoben.
+   Anleitung und offizieller Classic-in-PAL-Link: ios/ALTSTORE.txt.
 2. Ein dafür berechtigtes Apple-Konto/Team und die Bestätigung, dass dieses die
    Bundle-ID de.famweisenbach.lambdapro verwenden darf. Falls die ID belegt
    ist, muss vor Signierung eine eigene passende ID gewählt werden.

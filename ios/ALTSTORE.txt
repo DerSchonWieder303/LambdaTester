@@ -1,10 +1,31 @@
-Lambda Pro 1.0.0 – Installation mit AltStore Classic
+Lambda Pro 1.0.0 – AltStore PAL und Classic
 Stand: 05.12.2026
 
 Die IPA ist kompiliert und geprüft. Installation und Signierung auf einem
 echten iPhone wurden auf Wunsch auf später verschoben und sind noch offen.
 Eine öffentliche AltStore-Quelle wurde nicht veröffentlicht. Für den
 manuellen Import in AltStore Classic genügt die lokale IPA.
+
+AltStore PAL ist auf dem iPhone vorhanden
+
+PAL kann unsere unsignierte IPA nicht direkt installieren. Für eine direkte
+Veröffentlichung von Lambda Pro in PAL wären ein kostenpflichtiger Apple-
+Developer-Account, Signierung, Apple-Notarisierung und ein Alternative
+Distribution Package (ADP) erforderlich. Diese Voraussetzungen fehlen.
+
+Als persönlicher Installationsweg kann AltStore Classic selbst aus PAL
+installiert werden. Offizielle App-Seite auf dem iPhone öffnen, Add Source
+wählen und AltStore Classic aus dieser Quelle installieren:
+https://api.altstore.io/source/marketplace.altstore.io?app=com.rileytestut.AltStore
+Anschließend lässt sich Lambda Pro in Classic als IPA importieren und mit
+der eigenen Apple-ID signieren. Die Einrichtung für Signierung/Erneuerung
+bleibt erforderlich. Unsere App wird dadurch nicht zu einer PAL-App.
+
+Die folgenden Schritte beschreiben den lokalen Windows-/AltServer-Weg.
+Falls Classic bereits über PAL installiert wurde, entfällt dessen erneute
+Installation über AltServer. Classic bietet auch Set up Remote AltServer…;
+die offizielle Einrichtung verlangt zunächst eine PC-Kopplung sowie
+LocalDevVPN und WLAN. Diese Einrichtung wurde hier nicht vorgenommen.
 
 Lokale fertige Datei auf diesem PC:
 Downloads\LambdaPro-iOS-1.0.0.ipa (im eigenen Windows-Benutzerordner)
@@ -37,12 +58,14 @@ Vorgesehener Installationsweg
    mit dem Lambda-Shield verbinden. Zunächst Empfang und kurze Aufnahme
    samt CSV-Export auf dem echten iPhone prüfen.
 
-Diese IPA ist für AltStore Classic bestimmt. AltStore PAL benötigt einen
-anderen Veröffentlichungsweg mit Apple-Notarisierung und ist hier nicht
-eingerichtet. Keine Apple-Signierung oder Store-Veröffentlichung erfolgt.
+Diese IPA ist für den Import in AltStore Classic bestimmt. Eine direkte
+PAL-Veröffentlichung von Lambda Pro und Apple-Signierung sind nicht erfolgt.
 
 Offizielle Dokumentation, am 05.12.2026 geprüft:
 https://faq.altstore.io/developers/distribute-with-altstore-classic
+https://faq.altstore.io/developers/distribute-with-altstore-pal
+https://api.altstore.io/source/marketplace.altstore.io?app=com.rileytestut.AltStore
+https://faq.altstore.io/altstore-classic/remote-altservers
 https://faq.altstore.io/altstore-classic/how-to-install-altstore-windows
 https://faq.altstore.io/altstore-classic/troubleshooting-guide
 https://faq.altstore.io/release-notes/altstore
