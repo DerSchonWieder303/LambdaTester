@@ -66,15 +66,16 @@ hier keinen Ersatz für die native Bluetooth-Anbindung.
 Der aktuelle Android-Buildstand steht in nativeBuildstatus.txt. Das lokale
 Buildskript tools/build-android.ps1 legt SDK und Cache getrennt vom Quellcode
 an; diese gehören nicht in das öffentliche Repository.
-Für iOS sind Mac, Xcode und CocoaPods erforderlich. Der öffentliche GitHub-
-Cloudbuild wurde freigegeben; Repository und erster Buildlauf sind derzeit
-noch in Vorbereitung. Lokal wurden keine iOS-Binärdateien kompiliert.
-Der vorbereitete manuelle Workflow erzeugt ein unsigniertes Gerätearchiv,
-eine unsignierte IPA und eine Simulator-App. Die unsignierte IPA ist auf
-einem normalen iPhone nicht direkt installierbar. Ein Apple-Team/Signing für
-die Geräteinstallation ist noch nicht eingerichtet. Es wurde nichts auf
-TestFlight oder in den App Store hochgeladen.
-Anleitung: ios/BUILDING.txt und tools/build-ios.sh.
+Der iOS-Gerätebuild wurde im freigegebenen öffentlichen GitHub-Repository
+DerSchonWieder303/LambdaTester erfolgreich auf einem macOS-Runner kompiliert:
+https://github.com/DerSchonWieder303/LambdaTester/actions/runs/47571348901
+Es liegen eine geprüfte unsignierte ARM64-IPA und ein Xcode-Gerätearchiv vor.
+Der Modus unsigned hat keine Simulator-App gebaut. Die IPA muss vor einer
+iPhone-Installation signiert werden; AltStore Classic/AltServer kann dafür
+die eigene Apple-ID verwenden. Installation und iPhone-BLE-Test stehen aus.
+Eine öffentliche AltStore-Quelle wurde noch nicht veröffentlicht.
+Es wurde nichts auf TestFlight oder in den App Store hochgeladen.
+Anleitung: ios/ALTSTORE.txt, ios/BUILDING.txt und tools/build-ios.sh.
 Buildanleitung und überprüfter Gesamtstand: nativeBuildstatus.txt.
 
 Firmwarestand

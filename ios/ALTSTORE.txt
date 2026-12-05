@@ -1,0 +1,49 @@
+Lambda Pro 1.0.0 – Installation mit AltStore Classic
+Stand: 05.12.2026
+
+Die IPA ist kompiliert und geprüft. Installation und Signierung auf einem
+echten iPhone wurden auf Wunsch auf später verschoben und sind noch offen.
+Eine öffentliche AltStore-Quelle wurde nicht veröffentlicht. Für den
+manuellen Import in AltStore Classic genügt die lokale IPA.
+
+Lokale fertige Datei auf diesem PC:
+Downloads\LambdaPro-iOS-1.0.0.ipa (im eigenen Windows-Benutzerordner)
+Alternative im Projekt: artifacts/mobile/ios/LambdaPro-unsigned.ipa
+Größe: 914145 Bytes
+SHA256: c6626d077a51eb35447ddc854707b0c4b021ef55e2b2aaa24dff87107907980f
+Bundle-ID: de.famweisenbach.lambdapro
+Version 1.0.0, Build 1, ARM64, App ab iOS 14.0.
+Der aktuelle AltStore-Classic-Client 2.3.1 benötigt iOS ab 17.4.
+
+Vorgesehener Installationsweg
+
+1. AltServer für Windows von https://altstore.io/ einrichten. Die offizielle
+   Windows-Anleitung nennt zusätzlich iTunes und iCloud-Komponenten von Apple.
+   Auf diesem PC sind AltServer und iTunes noch nicht vorhanden; vorhandenes
+   Store-iCloud nicht ungeprüft entfernen. Die offizielle Fehlerhilfe erklärt
+   einen Installationsweg für Benutzer, die Store-iCloud weiter benötigen.
+2. iPhone entsperrt per USB verbinden und die Vertrauensabfrage selbst
+   bestätigen. AltStore über AltServer auf das eigene iPhone installieren.
+   Die eigene Apple-ID und eventuelle Bestätigungscodes direkt dort eingeben.
+   Zugangsdaten gehören nicht in den Quellcode oder diesen Chat.
+3. Die IPA in der Dateien-App des iPhones bereitstellen. In AltStore Classic
+   unter My Apps auf + tippen und LambdaPro-iOS-1.0.0.ipa auswählen.
+   AltServer muss für den lokalen Signierungs-/Installationsweg erreichbar
+   sein. Alternativ bietet AltServer mit gedrückter Umschalttaste im Menü
+   Sideload .ipa… zur Auswahl der PC-Datei an.
+4. Falls iOS es verlangt, das Entwicklerprofil vertrauen und den
+   Entwicklermodus selbst einschalten. Signierte Apps regelmäßig über
+   AltStore erneuern. Danach Lambda Pro öffnen, Bluetooth erlauben und
+   mit dem Lambda-Shield verbinden. Zunächst Empfang und kurze Aufnahme
+   samt CSV-Export auf dem echten iPhone prüfen.
+
+Diese IPA ist für AltStore Classic bestimmt. AltStore PAL benötigt einen
+anderen Veröffentlichungsweg mit Apple-Notarisierung und ist hier nicht
+eingerichtet. Keine Apple-Signierung oder Store-Veröffentlichung erfolgt.
+
+Offizielle Dokumentation, am 05.12.2026 geprüft:
+https://faq.altstore.io/developers/distribute-with-altstore-classic
+https://faq.altstore.io/altstore-classic/how-to-install-altstore-windows
+https://faq.altstore.io/altstore-classic/troubleshooting-guide
+https://faq.altstore.io/release-notes/altstore
+https://faq.altstore.io/release-notes/altserver

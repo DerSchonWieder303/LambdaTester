@@ -29,11 +29,18 @@ iOS
 - PrivacyInfo.xcprivacy mit Filesystem-Grund C617.1 ist als Xcode-Ressource
   registriert. Gemeinsames App-Buildschema und Statusleistenstil eingerichtet.
 - Keine UIBackgroundModes und keine Hintergrundaufzeichnung konfiguriert.
-- Unter Windows sind CocoaPods/Xcode nicht installiert. pod install wurde
-  durch Capacitor übersprungen; keine iOS-Kompilierung, IPA oder Signierung.
-- tools/build-ios.sh und ein ausschließlich manuell startbarer GitHub-
-  Workflow sind vorbereitet. Kein Push oder CI-Start wurde durchgeführt.
-  Details und fehlende Voraussetzungen: ios/BUILDING.txt.
+- Erfolgreicher macOS-Cloudbuild mit Xcode 26.3 und CocoaPods 1.16.2:
+  https://github.com/DerSchonWieder303/LambdaTester/actions/runs/47571348901
+  Quellcommit b11f0ff1511218e78edf883464ccc9856a3dea13.
+- ARM64-Gerätearchiv und unsignierte IPA kompiliert; alle 51 CI-Tests grün.
+  Modus unsigned: keine Simulator-App. IPA: 914.145 Bytes; SHA256:
+  c6626d077a51eb35447ddc854707b0c4b021ef55e2b2aaa24dff87107907980f
+- Heruntergeladene IPA geprüft: App-ID, Version, ARM64-Mach-O, Bluetooth-
+  Nutzungstext, Privacy Manifest und bytegleiche Webdateien mit vier Ansichten.
+  Keine Signatur und kein Provisioning-Profil. Prüfbericht und Dateien:
+  artifacts/mobile/ios/. Persönliche AltStore-Installation: ios/ALTSTORE.txt.
+- Apple-Signierung, Geräteinstallation und echter iPhone-BLE-Test stehen aus.
+  Keine öffentliche AltStore-Quelle veröffentlicht. Details: ios/BUILDING.txt.
 
 Validierung
 - AndroidManifest.xml als XML gelesen; neverForLocation und maxSdkVersion=30
@@ -41,10 +48,10 @@ Validierung
 - Info.plist erfolgreich geparst; Bluetooth-Nutzungstext und Abwesenheit
   von UIBackgroundModes geprüft. Alle vier iOS-Plugin-Pods vorhanden.
 - Capacitor-Plugin-Updates für Android und iOS erfolgreich.
-- Der finale Web-Build wurde am 05.12.2026 mit npx cap sync erfolgreich
-  in Android und iOS kopiert. Nach Ergänzung des App-Plugins erneut synchronisieren.
+- Der finale Web-Build wurde am 05.12.2026 mit npx cap sync inklusive
+  App-Lifecycle-Plugin erfolgreich in Android und iOS kopiert.
 
-Android lokal bauen, sobald ein eingerichtetes SDK vorhanden ist:
+Android lokal erneut bauen (SDK wurde eingerichtet):
   npm ci
   npm run build
   npx cap sync android

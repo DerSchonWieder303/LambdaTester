@@ -13,4 +13,6 @@ npm start
 
 Native projects are in `android/` and `ios/`. The manual GitHub Actions workflow builds iOS archives without Apple signing; an unsigned IPA cannot be installed on a normal iPhone until it is signed. See [iOS build instructions](ios/BUILDING.txt).
 
+The iOS ARM64 device archive and IPA compiled successfully in [build #2](https://github.com/DerSchonWieder303/LambdaTester/actions/runs/47571348901) on December 5, 2026. All 51 workflow tests passed. The downloaded IPA was checked against its bundle metadata, privacy manifest and web assets. See [AltStore Classic installation](ios/ALTSTORE.txt) for personal signing. Device installation and an actual iPhone BLE test are still pending; no public AltStore source has been published.
+
 See [the German guide](README.txt) and [hardware integration notes](firmware/INTEGRATION.txt). This repository contains no replacement sensor/heater firmware, measurement recordings, SDK caches or signing keys. Recordings run in the foreground and remain on the device.

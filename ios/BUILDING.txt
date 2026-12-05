@@ -1,11 +1,20 @@
 Lambda Pro – iPhone-Build und Installation
 Stand: 05.12.2026
 
-Vorbereitet, noch nicht auf einem Mac kompiliert
+Erfolgreicher unsignierter Gerätebuild
 
-Das Projekt verwendet Capacitor 7.6.11 und CocoaPods. Die lokale Umgebung ist
-Windows; Xcode, CocoaPods und ein autorisierter Mac-Buildhost sind hier nicht
-vorhanden. Es wurde deshalb keine fertig kompilierte IPA erzeugt.
+Das Projekt verwendet Capacitor 7.6.11 und CocoaPods. Am 05.12.2026 wurde es
+im freigegebenen öffentlichen Repository DerSchonWieder303/LambdaTester auf
+einem macos-15-Runner mit Xcode 26.3 und CocoaPods 1.16.2 kompiliert.
+Build #2: https://github.com/DerSchonWieder303/LambdaTester/actions/runs/47571348901
+Quellcommit: b11f0ff1511218e78edf883464ccc9856a3dea13
+Alle 51 Workflow-Tests und das native ARM64-Archiv waren erfolgreich.
+Die IPA wurde heruntergeladen und auf App-ID/Version, ARM64, fehlende
+Signatur, Bluetooth-Nutzungstext, Privacy Manifest und Webdateien geprüft.
+IPA: 914145 Bytes; SHA256:
+c6626d077a51eb35447ddc854707b0c4b021ef55e2b2aaa24dff87107907980f
+Lokale Dateien und Prüfbericht: artifacts/mobile/ios/.
+Die Geräteinstallation und ein echter iPhone-BLE-Test stehen noch aus.
 
 BLE-Nutzungstext, sichtbare helle Statusleiste für das dunkle App-Design,
 PrivacyInfo.xcprivacy und ein gemeinsames App-Buildschema sind eingerichtet.
@@ -34,37 +43,37 @@ Optionen:
 Das Skript baut die Webdateien neu, synchronisiert iOS, installiert lokale
 Pods über Capacitor und führt xcodebuild aus. Es verwendet keine Apple-
 Zugangsdaten, akzeptiert keine Xcode-Lizenz automatisch, signiert nichts und
-lädt nichts hoch. Nach einem erfolgreichen Mac-Build liegen unter output/ios:
+lädt nichts hoch. Nach einem erfolgreichen Mac-Build liegen unter output/ios
+(abhängig vom Modus):
 - LambdaPro-unsigned.xcarchive
 - LambdaPro-unsigned.xcarchive.zip (Archiv für verlustfreien Dateitransport)
 - LambdaPro-unsigned.ipa
-- LambdaPro-simulator.app.zip
+- LambdaPro-simulator.app.zip (nur all oder simulator; nicht in Build #2)
 - Buildprotokolle und BUILD-NOTES.txt
 
 Die unsignierte IPA lässt sich auf einem normalen iPhone nicht direkt
 installieren. Die Simulator-App ist ausschließlich für einen Mac-Simulator.
-Die tatsächliche native Kompilierung ist erst durch einen Mac-Build belegt.
+Der erfolgreiche Cloudbuild belegt die native Gerätekompilierung.
 
-Vorbereiteter GitHub-Workflow
+Veröffentlichter GitHub-Workflow
 
 .github/workflows/mobile-build.yml startet ausschließlich per workflow_dispatch.
-Er ist lokal vorbereitet; es wurde nichts auf GitHub gepusht oder gestartet.
-Nach autorisiertem Übertragen in ein geeignetes Repository kann der Workflow
-manuell ausgelöst werden. Er baut auf einem macOS-Runner ohne Signierung und
+Der geprüfte App-Quellcode wurde mit Freigabe öffentlich bereitgestellt.
+Der Workflow wurde manuell im Modus unsigned erfolgreich ausgeführt.
+Er kann für weitere Builds manuell ausgelöst werden und baut ohne Signierung und
 legt die Builddateien als kurzzeitig gespeicherte Actions-Artefakte ab.
 Er führt keinen TestFlight-/App-Store-Upload aus. Runner-/Actions-Kontingente
 und Repository-Zugriff müssen für das gewählte Konto verfügbar sein.
 
 Was für eine iPhone-Installation noch fehlt
 
-1. Autorisierter Mac bzw. ausdrücklich freigegebener macOS-Builddienst oder
-   ein Repository samt Erlaubnis, den vorbereiteten Workflow dort auszuführen.
-2. Der gewünschte Installationsweg: persönliches Gerät über Xcode oder
-   Verteilung über TestFlight/Ad-hoc.
-3. Ein dafür berechtigtes Apple-Team und die Bestätigung, dass dieses die
+1. AltStore Classic ist der gewünschte persönliche Installationsweg.
+   Die geprüfte IPA steht lokal bereit; Windows-/iPhone-Einrichtung wurde
+   auf Wunsch auf später verschoben. Anleitung: ios/ALTSTORE.txt.
+2. Ein dafür berechtigtes Apple-Konto/Team und die Bestätigung, dass dieses die
    Bundle-ID de.famweisenbach.lambdapro verwenden darf. Falls die ID belegt
    ist, muss vor Signierung eine eigene passende ID gewählt werden.
-4. Für automatisierte signierte Verteilung: geeignete Signing-Zertifikate
+3. Für automatisierte signierte Verteilung: geeignete Signing-Zertifikate
    mit privatem Schlüssel und Provisioning-Profilen oder ein autorisierter
    sicherer Signing-Dienst. Für Ad-hoc sind registrierte Geräte erforderlich;
    für TestFlight ist entsprechender App-Store-Connect-Zugriff nötig.
