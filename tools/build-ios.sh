@@ -34,7 +34,7 @@ for tool in node npm npx pod xcodebuild xcrun plutil ditto; do
   command -v "$tool" >/dev/null || { printf 'Missing required tool: %s\n' "$tool" >&2; exit 1; }
 done
 node -e 'if(Number(process.versions.node.split(".")[0])<20) process.exit(1)' || { printf 'Node 20+ required\n' >&2; exit 1; }
-xcode_version=$(xcodebuild -version | awk '/^Xcode / {print $2; exit}')
+xcode_version=$(xcodebuild -version | awk '/^Xcode / {print $2}')
 [[ ${xcode_version%%.*} -ge 16 ]] || { printf 'Xcode 16+ required\n' >&2; exit 1; }
 
 project_root=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
