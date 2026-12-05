@@ -1,0 +1,36 @@
+{
+  "name": "lambda-pro",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "tsc --noEmit && vite build",
+    "start": "node server/server.mjs",
+    "test": "vitest run && node --test tests/server.test.mjs",
+    "sync": "cap sync"
+  },
+  "dependencies": {
+    "@capacitor-community/bluetooth-le": "7.3.2",
+    "@capacitor/android": "7.6.11",
+    "@capacitor/app": "7.1.2",
+    "@capacitor/core": "7.6.11",
+    "@capacitor/filesystem": "7.1.8",
+    "@capacitor/ios": "7.6.11",
+    "@capacitor/share": "7.0.4",
+    "react": "19.2.0",
+    "react-dom": "19.2.0",
+    "ws": "8.23.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "7.6.11",
+    "@playwright/test": "1.56.1",
+    "@types/react": "19.2.2",
+    "@types/react-dom": "19.2.2",
+    "@vitejs/plugin-react": "4.7.0",
+    "fake-indexeddb": "6.2.9",
+    "typescript": "5.9.3",
+    "vite": "6.4.6",
+    "vitest": "3.2.7"
+  }
+}

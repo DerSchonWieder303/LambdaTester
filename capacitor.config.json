@@ -1,0 +1,22 @@
+{
+  "appId": "de.famweisenbach.lambdapro",
+  "appName": "Lambda Pro",
+  "webDir": "dist",
+  "android": {
+    "backgroundColor": "#101619",
+    "adjustMarginsForEdgeToEdge": "auto"
+  },
+  "ios": {
+    "backgroundColor": "#101619"
+  },
+  "plugins": {
+    "BluetoothLe": {
+      "displayStrings": {
+        "scanning": "Suche nach Lambda-Shield …",
+        "cancel": "Abbrechen",
+        "availableDevices": "Verfügbare Geräte",
+        "noDeviceFound": "Kein Gerät gefunden"
+      }
+    }
+  }
+}

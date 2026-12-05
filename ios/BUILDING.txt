@@ -1,0 +1,98 @@
+Lambda Pro – iPhone-Build und Installation
+Stand: 05.12.2026
+
+Vorbereitet, noch nicht auf einem Mac kompiliert
+
+Das Projekt verwendet Capacitor 7.6.11 und CocoaPods. Die lokale Umgebung ist
+Windows; Xcode, CocoaPods und ein autorisierter Mac-Buildhost sind hier nicht
+vorhanden. Es wurde deshalb keine fertig kompilierte IPA erzeugt.
+
+BLE-Nutzungstext, sichtbare helle Statusleiste für das dunkle App-Design,
+PrivacyInfo.xcprivacy und ein gemeinsames App-Buildschema sind eingerichtet.
+Der Privacy-Manifest-Grund C617.1 gehört zu den Dateizeitstempel-APIs des
+Filesystem-Plugins. Die Datei ist im Xcode-Ressourcen-Buildschritt registriert.
+Es sind keine Hintergrundmodi eingerichtet. BLE muss auf einem echten iPhone
+geprüft werden; der iOS-Simulator unterstützt dieses Plugin nicht.
+
+Lokaler Mac
+
+Benötigt: macOS mit kompatiblem Xcode, ausgewählte Xcode Command Line Tools,
+Node ab 20 und CocoaPods. Capacitor 7 verlangt Xcode ab 16. Für einen späteren
+App-Store-Connect-Upload gelten die aktuellen Apple-Anforderungen: seit
+28.04.2026 Xcode ab 26 mit dem iOS-26-SDK. Der Workflow ist auf das in der
+geprüften macos-15-Runnerliste vorhandene Xcode 26.3 eingestellt.
+
+Aus dem Projektverzeichnis:
+  bash tools/build-ios.sh --mode all
+
+Optionen:
+  --mode unsigned    Nur unsigniertes Gerätearchiv und unsignierte IPA.
+  --mode simulator   Nur Simulator-App als ZIP.
+  --skip-install     Bereits vorhandene npm-ci-Installation verwenden.
+  --output PFAD      Anderes Ausgabeverzeichnis wählen.
+
+Das Skript baut die Webdateien neu, synchronisiert iOS, installiert lokale
+Pods über Capacitor und führt xcodebuild aus. Es verwendet keine Apple-
+Zugangsdaten, akzeptiert keine Xcode-Lizenz automatisch, signiert nichts und
+lädt nichts hoch. Nach einem erfolgreichen Mac-Build liegen unter output/ios:
+- LambdaPro-unsigned.xcarchive
+- LambdaPro-unsigned.xcarchive.zip (Archiv für verlustfreien Dateitransport)
+- LambdaPro-unsigned.ipa
+- LambdaPro-simulator.app.zip
+- Buildprotokolle und BUILD-NOTES.txt
+
+Die unsignierte IPA lässt sich auf einem normalen iPhone nicht direkt
+installieren. Die Simulator-App ist ausschließlich für einen Mac-Simulator.
+Die tatsächliche native Kompilierung ist erst durch einen Mac-Build belegt.
+
+Vorbereiteter GitHub-Workflow
+
+.github/workflows/mobile-build.yml startet ausschließlich per workflow_dispatch.
+Er ist lokal vorbereitet; es wurde nichts auf GitHub gepusht oder gestartet.
+Nach autorisiertem Übertragen in ein geeignetes Repository kann der Workflow
+manuell ausgelöst werden. Er baut auf einem macOS-Runner ohne Signierung und
+legt die Builddateien als kurzzeitig gespeicherte Actions-Artefakte ab.
+Er führt keinen TestFlight-/App-Store-Upload aus. Runner-/Actions-Kontingente
+und Repository-Zugriff müssen für das gewählte Konto verfügbar sein.
+
+Was für eine iPhone-Installation noch fehlt
+
+1. Autorisierter Mac bzw. ausdrücklich freigegebener macOS-Builddienst oder
+   ein Repository samt Erlaubnis, den vorbereiteten Workflow dort auszuführen.
+2. Der gewünschte Installationsweg: persönliches Gerät über Xcode oder
+   Verteilung über TestFlight/Ad-hoc.
+3. Ein dafür berechtigtes Apple-Team und die Bestätigung, dass dieses die
+   Bundle-ID de.famweisenbach.lambdapro verwenden darf. Falls die ID belegt
+   ist, muss vor Signierung eine eigene passende ID gewählt werden.
+4. Für automatisierte signierte Verteilung: geeignete Signing-Zertifikate
+   mit privatem Schlüssel und Provisioning-Profilen oder ein autorisierter
+   sicherer Signing-Dienst. Für Ad-hoc sind registrierte Geräte erforderlich;
+   für TestFlight ist entsprechender App-Store-Connect-Zugriff nötig.
+
+Auf einem eigenen Mac kann der Nutzer sich direkt in Xcode anmelden, das
+Team unter Signing & Capabilities auswählen und auf dem verbundenen iPhone
+starten. Zugangsdaten/Privatschlüssel gehören nicht in dieses Repository.
+Apple-Konto, Team, Signierung und Distribution wurden hier nicht verändert.
+
+Quellen, am 05.12.2026 geprüft
+
+Capacitor 7: macOS, Node 20+, Xcode 16+, CocoaPods:
+https://capacitorjs.com/docs/v7/getting-started/environment-setup
+https://capacitorjs.com/docs/v7/ios
+
+Apple: Xcode/macOS-Kompatibilität und aktuelle SDK-Upload-Anforderungen:
+https://developer.apple.com/xcode/system-requirements/
+https://developer.apple.com/support/upcoming-requirements/
+
+Filesystem-Plugin: Privacy Manifest und C617.1:
+node_modules/@capacitor/filesystem/README.md (installierte Version 7.1.8)
+https://capacitorjs.com/docs/apis/filesystem
+https://capacitorjs.com/docs/v7/ios/privacy-manifest
+
+GitHub macos-15-Runner und manueller Workflow:
+https://github.com/actions/runner-images/blob/main/images/macos/macos-15-Readme.md
+https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax
+
+Apple-Team und TestFlight:
+https://developer.apple.com/help/account/basics/about-your-developer-account
+https://developer.apple.com/help/app-store-connect/test-a-beta-version/invite-external-testers/

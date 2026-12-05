@@ -1,0 +1,71 @@
+name: Mobile build (manual, unsigned iOS)
+
+on:
+  workflow_dispatch:
+    inputs:
+      ios_mode:
+        description: 'iOS artifacts: unsigned device package and/or Mac simulator'
+        type: choice
+        options: [all, unsigned, simulator]
+        default: all
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mobile-build-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  ios:
+    name: iOS compilation without signing or distribution
+    runs-on: macos-15
+    timeout-minutes: 60
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.3'
+      - name: Install pinned CocoaPods
+        run: gem install cocoapods --version 1.16.2 --no-document
+      - run: npm ci
+      - name: Test JavaScript and USB protocol
+        run: npm test
+      - name: Build iOS artifacts
+        env:
+          IOS_MODE: ${{ inputs.ios_mode }}
+        run: bash tools/build-ios.sh --skip-install --mode "$IOS_MODE"
+      - name: Store compiled artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: lambda-pro-ios-${{ inputs.ios_mode }}-unsigned
+          if-no-files-found: error
+          retention-days: 7
+          path: |
+            output/ios/LambdaPro-unsigned.ipa
+            output/ios/LambdaPro-unsigned.xcarchive.zip
+            output/ios/LambdaPro-simulator.app.zip
+            output/ios/BUILD-NOTES.txt
+      - name: Store build logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lambda-pro-ios-build-logs
+          if-no-files-found: ignore
+          retention-days: 7
+          path: output/ios/*.log
+      - name: Explain installation status
+        if: always()
+        run: |
+          cat >> "$GITHUB_STEP_SUMMARY" <<'SUMMARY'
+          iOS packages from this workflow are unsigned. They cannot be installed on a normal iPhone until signed with an authorized Apple team/profile. The simulator app runs only on a Mac; BLE needs a real iPhone. This workflow does not use signing credentials, register an app, or upload anything to TestFlight/App Store Connect.
+          SUMMARY

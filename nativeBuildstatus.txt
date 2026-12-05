@@ -1,0 +1,62 @@
+Lambda Pro 1.0.0 – Native Projekte
+Stand: 05.12.2026
+
+Android
+- Capacitor 7.6.11-Projekt mit App-ID de.famweisenbach.lambdapro erzeugt.
+- Native Plugins: BLE 7.3.2, App 7.1.2, Filesystem und Share.
+- compileSdkVersion/targetSdkVersion: 35; JDK 21.0.2 ist auf diesem PC vorhanden.
+- Android-12+-Scanberechtigung verwendet neverForLocation. Standortberechtigungen
+  sind auf Android bis API 30 begrenzt; BLUETOOTH_CONNECT ist deklariert.
+- Android SDK35 und BuildTools35.0.0 (Bibliotheksmodule34.0.0) wurden nach
+  ausdrücklicher Zustimmung zur Google-SDK-Lizenz projektlokal eingerichtet.
+- Die signierte Test-APK LambdaPro-1.0.0-debug.apk wurde erfolgreich gebaut:
+  4.298.173Bytes; SHA256:
+  dfe1a8b1bc6f434b784eb02d9ded880620e36b428945d05f87c8e15510ac9c7c
+- Signatur, Manifest, BLE-Berechtigungen und enthaltene Webdateien geprüft.
+  Ein anschließender Offline-Build lieferte dieselbe APK-Prüfsumme.
+- Gradle8.11.1, AndroidGradlePlugin8.7.2, JDK21; minSDK23, targetSDK35.
+- APK und Prüfprotokolle liegen lokal unter artifacts/mobile/; weder SDK,
+  Buildcache noch Signierschlüssel gehören zum veröffentlichten Quellcode.
+
+iOS
+- Xcode-Quellprojekt für iOS ab 14.0 mit derselben App-ID erzeugt.
+- Aktiver Abhängigkeitsmanager ist CocoaPods. Der Podfile enthält BLE,
+  App, Filesystem und Share. BLE 7.3.2 bietet kein Package.swift und funktioniert
+  daher mit diesem Versionsstand nicht über SPM.
+- Die aktive Konfiguration ist ios/App/Podfile. Unbenutzte SPM-Templates
+  wurden aus dem Projekt entfernt.
+- NSBluetoothAlwaysUsageDescription ist auf Deutsch eingetragen.
+- PrivacyInfo.xcprivacy mit Filesystem-Grund C617.1 ist als Xcode-Ressource
+  registriert. Gemeinsames App-Buildschema und Statusleistenstil eingerichtet.
+- Keine UIBackgroundModes und keine Hintergrundaufzeichnung konfiguriert.
+- Unter Windows sind CocoaPods/Xcode nicht installiert. pod install wurde
+  durch Capacitor übersprungen; keine iOS-Kompilierung, IPA oder Signierung.
+- tools/build-ios.sh und ein ausschließlich manuell startbarer GitHub-
+  Workflow sind vorbereitet. Kein Push oder CI-Start wurde durchgeführt.
+  Details und fehlende Voraussetzungen: ios/BUILDING.txt.
+
+Validierung
+- AndroidManifest.xml als XML gelesen; neverForLocation und maxSdkVersion=30
+  für beide Standortberechtigungen automatisch geprüft.
+- Info.plist erfolgreich geparst; Bluetooth-Nutzungstext und Abwesenheit
+  von UIBackgroundModes geprüft. Alle vier iOS-Plugin-Pods vorhanden.
+- Capacitor-Plugin-Updates für Android und iOS erfolgreich.
+- Der finale Web-Build wurde am 05.12.2026 mit npx cap sync erfolgreich
+  in Android und iOS kopiert. Nach Ergänzung des App-Plugins erneut synchronisieren.
+
+Android lokal bauen, sobald ein eingerichtetes SDK vorhanden ist:
+  npm ci
+  npm run build
+  npx cap sync android
+  cd android
+  .\gradlew.bat assembleDebug
+Erwartete Debug-APK: android/app/build/outputs/apk/debug/app-debug.apk
+
+iPhone auf einem Mac mit Xcode und CocoaPods vorbereiten:
+  npm ci
+  npm run build
+  npx cap sync ios
+  npx cap open ios
+In Xcode ein eigenes Signing-Team und ein echtes iPhone wählen. Bluetooth
+ist laut BLE-Plugin-Dokumentation im iOS-Simulator nicht verfügbar.
+Messaufzeichnungen werden nur im Vordergrund unterstützt.

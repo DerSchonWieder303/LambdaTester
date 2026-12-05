@@ -1,0 +1,139 @@
+Lambda Pro 1.0.0 – Integration mit Controlduino 01S01V00 und UNO R3
+Stand: 05.12.2026
+
+Vorhandene Firmware weiterverwenden
+
+Dieses Projekt enthält keine neue, eigenständig flashbare Sonden-Firmware.
+Der originale PLSE-Quellcode liegt nicht vor. Die bereits auf dem UNO laufende
+LCD-Firmware und ihre Sonden-/Heizungsregelung bleiben erhalten. Die Firmware
+wurde separat ausgelesen und gesichert; ein HEX-Backup ersetzt keinen Quellcode.
+
+Das lokal gefundene Bylund-Lambda-Shield-Beispiel ist kein Ersatz für PLSE:
+Es verwendet unter anderem D5 für die Heizung. Der Controlduino-Pinplan nennt
+D6 für HEATER_PWMOUT und D4 für CJ125-Reset (Handbuch 01S01V00, S. 10).
+Dieses fremde Beispiel nicht auf das Controlduino-Shield übertragen.
+
+Versorgung für USB-Diagnose und Messbetrieb
+
+1. Vor dem Umstecken USB und externe Versorgung trennen.
+2. H7 am Shield abziehen, bevor der UNO per USB mit dem PC verbunden wird.
+3. Die Sondenheizung über den Versorgungseingang des SHIELDS mit 12 V
+   versorgen. Das Handbuch erlaubt 10,8–16,5 V und empfiehlt 12 V.
+4. Bei Batterie oder Hochstromquelle verlangt der Hersteller eine externe
+   2-A-Sicherung. Ein passend gepoltes, für das Shield geeignetes Netzteil
+   verwenden. Die heiße Sonde auf einer hitzebeständigen Unterlage betreiben.
+5. USB am UNO anschließen. USB allein ersetzt die Heizversorgung nicht.
+
+Beleg: Technisches Handbuch 01S01V00, S. 3–5, insbesondere Abschnitte 3.1/3.2.
+Bei angeschlossenem USB bleibt H7 offen. Den H7-Jumper nicht unter Spannung
+umsetzen. Steckermaße sind im Handbuch widersprüchlich angegeben; deshalb
+wird hier kein unbestätigtes Steckermaß vorgeschrieben.
+
+LCD 1602 I2C
+
+GND an GND, VCC an +5 V, SDA an A4/SDA, SCL an A5/SCL.
+Beleg: Technisches Handbuch 01S01V00, S. 6, Abschnitt 5 (Arduino UNO).
+Die vorhandene LCD-Firmware bestimmt die verwendete I2C-Adresse.
+
+BLE ohne Eingriff in die Sondenregelung
+
+Die offizielle APP-Anleitung bestätigt ein HM10-BLE-Modul (APP-Handbuch,
+S. 3). Das Ziel ist die Weitergabe der bereits vorhandenen seriellen
+Textausgabe der LCD-Firmware an die neue Lambda-Pro-App.
+
+Der Shield-Pinplan nennt H9 als Auswahl für Arduino-TX D1 oder D3 und
+H10 als Auswahl für Arduino-RX D0 oder D2, jeweils auch trennbar (S. 10).
+
+Elektrische Inferenz aus diesem Pinplan, noch kein erfolgreicher BLE-Test:
+- H9 auf die mit D1 verbundene Stellung setzen: UNO-TX kann so die
+  vorhandene UART-Ausgabe zum Empfangseingang des HM10 führen.
+- H10 offen lassen: Der HM10-Rückkanal zum UNO bleibt getrennt.
+- Die tatsächliche Jumperposition anhand der Beschriftung prüfen. Es wird
+  keine räumliche Stellung ohne Sichtprüfung des vorhandenen Boards behauptet.
+
+Die am USB-Anschluss lesbare Firmware-Ausgabe verwendet 9600 Baud, 8N1.
+Für die transparente Übertragung muss die HM10-UART-Konfiguration dazu passen.
+Die Modulkonfiguration wurde nicht per AT-Kommando verändert. Nach der unten
+beschriebenen Jumperkorrektur wurde die transparente Textübertragung geprüft.
+
+HM10-Werksprofil laut Herstellerdatenblatt:
+Service:        0000ffe0-0000-1000-8000-00805f9b34fb (0xFFE0)
+Characteristic: 0000ffe1-0000-1000-8000-00805f9b34fb (0xFFE1)
+Eigenschaften: Notify/Write. UUIDs sind am Modul konfigurierbar.
+Firmware V5/V6 hat werksseitig 9600 Baud, V7 dagegen 115200 Baud.
+Beleg: HM Bluetooth module datasheet V609/V705 (2019), S. 3 und S. 19.
+Die GATT-Standardwerte wurden inzwischen am eingebauten O2_SHIELD bestätigt.
+Die Angaben zur Werksbaudrate stammen aus dem Datenblatt; es wurde keine
+AT-Abfrage der gespeicherten Modulbaudrate durchgeführt.
+
+App und USB-Bridge arbeiten ausschließlich lesend
+
+Die USB-Bridge öffnet den gewählten COM-Port mit 9600 Baud, DTR/RTS aus,
+und liest die vorhandene Ausgabe. Sie enthält keine SerialPort.Write-Aufrufe.
+Die BLE-Anbindung empfängt Benachrichtigungen. Teilstücke werden zu Zeilen
+zusammengesetzt; ein BLE-Paket entspricht nicht zwingend einer ganzen Messung.
+CLI-/USB-Verbindungsbefehle öffnen oder schließen nur den Empfangsport.
+
+Keine Byte-Kommandos 0x05/0x0A, Kalibrierbefehle oder Heizungsbefehle senden.
+Diese ON/OFF-Kommandos gehören zur originalen Bluetooth-PLSE-Firmware,
+deren Protokoll laut APP-Handbuch S. 3 binäre 20-Byte-Nachrichten und eine
+Verbindungsüberwachung verwendet. Das unterscheidet sich von der aktuellen
+LCD-Textausgabe. Die neue App ersetzt keine Sicherheitsfunktion des Reglers.
+
+Vordergrundbetrieb: Die App unterstützt keine zugesicherte Aufzeichnung
+bei gesperrtem Bildschirm oder im Hintergrund. BLE wurde inzwischen mit dem
+tatsächlichen Shield und PC geprüft; der Smartphone-Test ist weiterhin offen.
+Der Demomodus nutzt simulierte Werte.
+
+Realer PC-BLE-Test am 05.12.2026 nach Einstecken des USB-Adapters:
+Der Adapter unterstützt BLE-Central. O2_SHIELD wurde gefunden und verbunden;
+das tatsächliche Modul bietet FFE0 und FFE1 mit Notify, MTU23. Somit wurden
+die genannten GATT-Standardwerte an diesem Modul bestätigt. Während eines
+20-Sekunden-Notify-Tests kamen jedoch 0 Bytes an. Der UART-Datenweg und die
+Modulbaudrate sind weiterhin offen; der reine Funklink ist funktionsfähig.
+Die BLE-Verbindung wurde wieder geschlossen. Bericht unter
+artifacts/BLE-diagnosis.json. Keine Heizungs-/Kalibrierkommandos gesendet.
+
+Erfolgreicher Wiederholungstest nach Bestätigung H9 aufD1 und H10 offen:
+6864Bytes in396Notify-Paketen, 66Messzeilen in20Sekunden. Alle66Messwerte
+vom App-Parser vollständig und gültig verarbeitet, keine verworfene Zeile.
+Angezeigt12,12–12,13V undLambda2,491–2,501. Das bestätigt den seriellen
+Datenweg für diesen Aufbau, jedoch keine unabhängige Sondenkalibrierung.
+Anschließend echter App-Bluetooth-Test: O2_SHIELD über Geräteauswahl gewählt,
+Livewerte angezeigt, 17Datensätze aufgenommen und alsCSV exportiert.
+Prüfberichte und CSV stehen unter artifacts/.
+
+Originaldateien zum späteren Nachreichen
+
+Benötigt werden die originalen UNO-R3/MEGA-Quellen PLSE_3.3.ino (Bluetooth)
+und PLSE_4.2.ino (LCD 1602), jeweils mit zugehörigen Herstellerbibliotheken.
+Erst damit lässt sich eine gemeinsame Firmware fachgerecht bearbeiten,
+ohne Pinbelegung, Kalibrierung und zeitkritische Sondenregelung zu erraten.
+
+Produkt und offizielle Downloadübersicht:
+https://controlduino.com/lambda-shield-01s01v00/
+
+PLSE_3.3:
+https://controlduino.com/download/plse_3-3-ino-program-for-arduino-smartphone-app/
+https://controlduino.com/download/program-for-arduino-smartphone-app/
+
+PLSE_4.2:
+https://controlduino.com/download/plse_4-2-ino-program-for-arduino-display-lcd-1602-i2c/
+https://controlduino.com/download/program-for-arduino-display-lcd-1602/
+
+Die Firmware-Downloads sind passwortgeschützt. Zugangsdaten beim Hersteller
+anfordern bzw. vorhandene Kundenzugangsdaten verwenden. Keine Schutzumgehung.
+Vor Verwendung prüfen, dass die Dateien tatsächlich für UNO R3/MEGA sind;
+der Hersteller bietet auch separate UNO-R4-Programme an.
+
+Quellen
+
+Technisches Handbuch 01S01V00, 26.08.2021, S. 3–6 und 10:
+https://controlduino.com/download/tech-manual-english-3/
+
+O2 APP, User's Manual, 25./26.08.2021, S. 3:
+https://controlduino.com/download/apps-users-manual-english/
+
+Jinan Huamao Technology, HM Bluetooth module datasheet, V609/V705,
+2019-08, S. 3 und 19 (Kopie des Herstellerdokuments):
+https://www.rhydolabz.com/documents/37/datasheet%20HM-10.pdf
