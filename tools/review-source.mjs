@@ -10,7 +10,7 @@ const excluded = new Set(['.git', 'node_modules', 'dist', 'artifacts', 'output',
   'logs', '.ble-venv', '__pycache__', '.gradle', 'build', 'Pods', 'test-results',
   'playwright-report', 'android-sdk', 'android-downloads', 'android-user-home', 'gradle-cache']);
 const prohibitedName = /(?:^|\/)(?:\.env(?:\..*)?|\.gitcredentials|id_rsa|id_ed25519|local\.properties|[^/]*\.(?:p12|pfx|pem|key|mobileprovision|keystore|jks|csv|tsv|log|sqlite|db|hex|bin|ipa|apk|aab|zip))$/i;
-const textFile = /(?:\.(?:json|ts|tsx|mjs|js|py|ps1|cmd|sh|xml|plist|xcprivacy|gradle|properties|txt|yml|yaml|html|css|md|swift|pbxproj|xcscheme)|\.(?:gitignore|gitattributes)|\/gradlew|\/Podfile)$/i;
+const textFile = /(?:\.(?:json|ts|tsx|mjs|cjs|js|py|ps1|cmd|sh|xml|plist|xcprivacy|gradle|properties|txt|yml|yaml|html|css|md|swift|pbxproj|xcscheme)|\.(?:gitignore|gitattributes)|\/gradlew|\/Podfile)$/i;
 const secretPatterns = [
   ['private-key', /-----BEGIN (?:RSA |EC |OPENSSH |ENCRYPTED )?PRIVATE KEY-----/],
   ['github-token', /\b(?:ghp_|github_pat_)[A-Za-z0-9_]{20,}\b/],

@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Bluetooth-Gerät auswählen · Lambda Pro</title>
+  <style>
+    :root{font-family:"Segoe UI",Arial,sans-serif;color-scheme:dark;background:#101619;color:#eaf0e9;font-synthesis:none;line-height:1.5}
+    *{box-sizing:border-box}body{margin:0;min-width:280px;height:100vh;display:flex;flex-direction:column;overflow:hidden}
+    header{padding:24px 24px 0}.brand{display:flex;align-items:center;gap:10px;font-size:18px;font-weight:450}.brand-symbol{display:grid;place-items:center;width:37px;height:39px;border-radius:11px;background:#42d39a;color:#10271d;font-size:31px;font-weight:550;line-height:1}.brand b{color:#42d39a;font-weight:450}
+    h1{font-size:21px;line-height:1.3;letter-spacing:-.4px;margin:22px 0 7px}p{font-size:12px;color:#a6b8ae;margin:0}
+    .scan-status{display:flex;gap:8px;align-items:center;margin-top:18px;min-height:25px;font-size:11px;color:#b5c8bb}.scan-dot{width:7px;height:7px;flex-shrink:0;border-radius:50%;background:#42d39a;animation:pulse 1.5s ease-in-out infinite}.scan-dot.stopped{animation:none;background:#8da296}
+    main{min-height:0;flex:1;overflow:auto;padding:12px 24px 18px;scrollbar-color:#40564b #101619}.empty{min-height:180px;border:1px dashed #35463e;border-radius:12px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:24px 19px;gap:8px}.empty-symbol{font-size:30px;color:#7a9988;line-height:1.2}.empty strong{font-size:13px;font-weight:550}.empty p{font-size:11px;max-width:275px}
+    ul{list-style:none;padding:0;margin:0;display:grid;gap:9px}.device{display:flex;gap:12px;align-items:center;border:1px solid #2c4035;background:#192420;padding:14px;border-radius:11px}.device-symbol{display:grid;place-items:center;flex-shrink:0;width:31px;height:31px;border-radius:8px;background:#243a2d;color:#81e7b6;font-size:24px;line-height:1}.device-name{min-width:0;flex:1;overflow-wrap:anywhere;font-size:12px;font-weight:550}.device-name small{display:block;color:#90aa99;font-size:10px;font-weight:400;margin-top:3px}.choose{padding:8px 12px;min-height:36px;font-size:11px;background:#42d39a;color:#10271d;border:1px solid transparent;flex-shrink:0}.choose:hover:not(:disabled){background:#6be0b2}.choose:disabled{opacity:.5;cursor:default}
+    footer{padding:15px 24px 22px;border-top:1px solid #2b3c33;background:#101619}.footer-row{display:flex;align-items:center;justify-content:space-between;gap:16px}.help{font-size:10px;color:#8da296;max-width:240px}button{font:inherit;font-weight:600;cursor:pointer;border-radius:8px;transition:background .15s}button:focus-visible{outline:2px solid #9af0c9;outline-offset:3px}.cancel{padding:10px 15px;min-height:40px;font-size:12px;color:#e3ece5;background:#26392e;border:1px solid #3c5445;flex-shrink:0}.cancel:hover{background:#344a3c}.cancel:disabled{opacity:.55;cursor:default}[hidden]{display:none!important}
+    @keyframes pulse{50%{opacity:.35}}@media(prefers-reduced-motion:reduce){.scan-dot{animation:none}button{transition:none}}@media(max-width:350px){header{padding:18px 17px 0}main{padding:12px 17px 16px}footer{padding:14px 17px 18px}.device{gap:9px;padding:12px}.choose{padding:8px 10px}.device-symbol{width:27px;height:29px}.help{font-size:9px}h1{font-size:20px}}
+  </style>
+  <script src="./bluetooth.js" defer></script>
+</head>
+<body>
+  <header>
+    <div class="brand"><span class="brand-symbol" aria-hidden="true">λ</span><span>Lambda <b>Pro</b></span></div>
+    <h1>Bluetooth-Gerät auswählen</h1>
+    <p>Wähle dein Lambda-Shield aus der Liste.</p>
+    <div class="scan-status" role="status" aria-live="polite"><span class="scan-dot" id="scan-dot" aria-hidden="true"></span><span id="status-text">Suche nach Geräten …</span></div>
+  </header>
+  <main>
+    <div class="empty" id="empty-state">
+      <span class="empty-symbol" aria-hidden="true">⌁</span>
+      <strong id="empty-title">Noch kein Gerät gefunden</strong>
+      <p id="empty-description">Schalte dein Shield ein und halte es in der Nähe. Eine bestehende Bluetooth-Verbindung zum Shield vorher trennen.</p>
+    </div>
+    <ul id="device-list" aria-label="Verfügbare Bluetooth-Geräte"></ul>
+  </main>
+  <footer><div class="footer-row"><p class="help">Die Suche läuft, solange dieses Fenster geöffnet ist.</p><button class="cancel" id="cancel" type="button">Abbrechen</button></div></footer>
+</body>
+</html>

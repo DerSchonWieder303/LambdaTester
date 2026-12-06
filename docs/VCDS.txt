@@ -1,0 +1,38 @@
+Lambda Pro 1.1 – VCDS unter Windows gemeinsam aufzeichnen
+
+1. VCDS von Ross-Tech bzw. dem eigenen Anbieter installieren und mit dem
+   passenden Diagnoseinterface einrichten. VCDS ist hier noch nicht installiert.
+   Offizielle Anleitung: https://www.ross-tech.com/vcds/tour/logging.html
+2. In VCDS Drehzahl und gewünschte Messwertblöcke/erweiterte Messwerte wählen.
+   Ein neues CSV-Log starten. Standardordner: C:\Ross-Tech\VCDS\Logs.
+3. In Lambda Pro unter "VCDS parallel aufnehmen" dieselbe Datei auswählen.
+   Aktuelle Werte kontrollieren und "Zeit synchronisieren" anklicken.
+4. Bei Bedarf den manuellen Versatz einstellen und erneut synchronisieren.
+   Positiv verschiebt VCDS-Zeitpunkte nach hinten. Bereich: -120 bis +120 s.
+5. Lambda-Shield verbinden und die Lambda-Aufzeichnung starten. Neue VCDS-
+   Werte werden zusammen mit den Lambda-Werten im lokalen Archiv gespeichert.
+6. Aufnahme stoppen. "Aufnahme prüfen" zeigt VCDS am Lambda-Cursor;
+   "CSV exportieren" enthält beide Datenquellen und das Alter der Werte.
+
+Der Zeitabgleich ordnet den zuletzt gelesenen VCDS-Zeitwert dem aktuellen
+PC-Zeitpunkt plus Versatz zu. VCDS kann gepuffert schreiben: Diese Zuordnung
+ist eine Näherung und keine hardwaresynchronisierte Messung. Den Versatz
+an einem erkennbaren Ereignis prüfen. Alte Dateien können nicht als live
+synchronisiert werden. Innerhalb einer Aufnahme bleibt der Abgleich fest.
+
+Lambda Pro folgt der Datei ausschließlich lesend; VCDS und Diagnoseinterface
+bleiben für die Fahrzeugverbindung zuständig. Unterstützt sind numerische
+Kanäle klassischer MWB- und erweiterter IDE-CSV-Logs mit TIME/ZEIT-Spalten,
+Komma, Semikolon oder Tabulator sowie übliche UTF-8/Windows-1252/UTF-16-Dateien.
+Text-/Binärstatuskanäle werden nicht als numerische Messwerte umgedeutet.
+Unabhängige Zeitspalten bleiben getrennte Originalereignisse.
+
+CSV-Werte am Cursor werden nur aus vergangenen Ereignissen übernommen und
+nach drei Sekunden ausgeblendet. Exportzeilen bewahren beide Ereignisfolgen;
+Zeitlücken und ungültige Lambda-Werte bleiben erkennbar. Keine Interpolation.
+Bei Dateikürzung, Dateiaustausch oder zurückgesetzter VCDS-Zeit wird der
+Abgleich verworfen. Ein neues Log auswählen und vor der nächsten Aufnahme
+erneut synchronisieren. Keine neue Sitzung an dieselbe Datei anhängen.
+
+Prüfstand: synthetische CSV-Dateien und App-Integration. Eine Messung mit
+installiertem VCDS und echtem Fahrzeug steht noch aus.

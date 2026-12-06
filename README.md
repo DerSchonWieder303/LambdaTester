@@ -4,12 +4,24 @@ Bluetooth display and local data logger for the Arduino UNO R3 with the Controld
 
 The app receives the existing LCD firmware's diagnostic text stream through HM-10 BLE (FFE0 / FFE1). It offers digital, gauge, chart and compact views, local recordings and CSV export. The Windows companion also supports read-only USB reception.
 
+Version 1.1 adds a recording timeline with an original-sample cursor, a shared
+update feed for Windows/Android/iOS, and a Windows VCDS CSV tail for RPM and
+other numeric measuring values. Align the CSV clock before recording; buffered
+VCDS output makes this an approximate alignment. See [VCDS instructions](docs/VCDS.txt)
+and [release preparation](docs/UPDATES.txt). Vehicle testing with VCDS is pending.
+
 ```sh
 npm ci
 npm run build
 npm test
 npm start
 ```
+
+Windows desktop installers and a portable EXE are built in `artifacts/windows/`.
+They include their own runtime, four display modes, local recordings, CSV export,
+a Bluetooth device chooser and the USB bridge. See [Windows instructions](desktop/README.txt).
+To rebuild on Windows with Node 22.12 or newer, run `npm ci` and `npm run build:windows`.
+The EXEs are unsigned; no measurements, SDK caches or signing keys are packaged.
 
 Native projects are in `android/` and `ios/`. The manual GitHub Actions workflow builds iOS archives without Apple signing; an unsigned IPA cannot be installed on a normal iPhone until it is signed. See [iOS build instructions](ios/BUILDING.txt).
 

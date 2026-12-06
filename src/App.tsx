@@ -5,8 +5,14 @@ import { Directory, Encoding, Filesystem } from '@capacitor/filesystem';
 import { Share } from '@capacitor/share';
 import { TelemetryParser, exportCsv, statistics, type Sample } from './core/telemetry';
 import { DEFAULT_CHARACTERISTIC, DEFAULT_SERVICE, openBle, openDemo, openUsb, usbPorts, type Transport } from './transports';
-import { finishSession, listSessions, readSamples, saveSample, saveSession, type Session } from './storage';
+import { finishSession, listSessions, readSamples, readVcdsSamples, saveSample, saveSession, saveVcdsSamples, type Session } from './storage';
 import LiveDisplay, { DisplayModeTabs, readDisplayMode, type DisplayMode } from './components/LiveDisplay';
+import RecordingReview from './components/RecordingReview';
+import UpdatePanel from './components/UpdatePanel';
+import VcdsPanel from './components/VcdsPanel';
+import type { VcdsChannel, VcdsSample } from './core/vcds';
+import { exportCombinedCsv } from './core/combined-csv';
+import { APP_VERSION } from './version';
 import './views.css';
 
 const number = (value: number | null | undefined, digits = 2) => value == null ? '—' : value.toLocaleString('de-DE', { minimumFractionDigits: digits, maximumFractionDigits: digits });
@@ -43,6 +49,9 @@ export default function App() {
   const startGeneration = useRef(0);
   const connectionGeneration = useRef(0);
   const busyRef = useRef(false);
+  const desktopClosing = useRef(false);
+  const inFlight = useRef(new Set<Promise<void>>());
+  const finishing = useRef(new Set<Promise<void>>());
   const latestRef = useRef<Sample | null>(null);
   const lastArrival = useRef(0);
   const gap = useRef(false);
@@ -56,6 +65,7 @@ export default function App() {
   const [active, setActive] = useState<Session | null>(null);
   const [recordingBusy, setRecordingBusy] = useState(false);
   const [sessions, setSessions] = useState<Session[]>([]);
+  const [reviewSession, setReviewSession] = useState<Session | null>(null);
   const [rejected, setRejected] = useState(0);
   const [ports, setPorts] = useState<{ path: string; name: string }[]>([]);
   const [port, setPort] = useState('COM8');
@@ -72,6 +82,12 @@ export default function App() {
   const demo = connection.startsWith('Demo');
 
   const refresh = () => listSessions().then(setSessions).catch(error => setMessage(`Messspeicher: ${explain(error)}`));
+  function beginOperation() {
+    let complete!: () => void;
+    const task = new Promise<void>(resolve => { complete = resolve; });
+    inFlight.current.add(task);
+    return () => { inFlight.current.delete(task); complete(); };
+  }
   useEffect(() => { void refresh(); }, []);
   useEffect(() => { try { localStorage.setItem('lambda-display-mode', displayMode); } catch { /* Display preference is optional. */ } }, [displayMode]);
   useEffect(() => { try { localStorage.setItem('lambda-stoich', String(stoich)); } catch (error) { setMessage(`Einstellungen konnten nicht gespeichert werden: ${explain(error)}`); } }, [stoich]);
@@ -93,6 +109,23 @@ export default function App() {
       void finishRun(run, 'Speicherfehler').catch(finalError => setMessage(`Messspeicher: ${explain(finalError)}. Gespeicherte Messwerte bleiben verfügbar.`));
     });
   }
+  function persistVcds(samples: VcdsSample[], channels: VcdsChannel[]) {
+    const run = recording.current;
+    if (!run || run.stopped) return;
+    const relevant = samples.filter(sample => sample.timestamp >= run.session.startedAt);
+    if (!relevant.length) return;
+    run.queue = run.queue.then(() => saveVcdsSamples(run.session.id, relevant, channels)).then(updated => {
+      run.session = updated;
+      if (recording.current === run) setActive({ ...updated });
+      return updated;
+    });
+    void run.queue.catch(error => {
+      if (run.failed) return;
+      run.failed = true;
+      setMessage(`VCDS-Aufzeichnung angehalten: ${explain(error)}`);
+      void finishRun(run, 'Speicherfehler').catch(finalError => setMessage(explain(finalError)));
+    });
+  }
   function finishRun(run: RecordingRun, reason: string): Promise<void> {
     if (run.finished) return run.finished;
     run.stopped = true;
@@ -103,14 +136,32 @@ export default function App() {
       run.session = await finishSession(run.session.id, endedAt, run.failed ? 'Speicherfehler' : reason);
       await refresh();
     })();
+    const finished = run.finished;
+    finishing.current.add(finished);
+    void finished.then(() => finishing.current.delete(finished), () => finishing.current.delete(finished));
     return run.finished;
   }
   async function stopRecording(reason = 'Beendet') {
     startGeneration.current++;
+    if (recording.current && window.lambdaDesktop?.flushVcdsLog) {
+      try { await window.lambdaDesktop.flushVcdsLog(); }
+      catch { /* Lambda samples can still be saved if the optional log reader stopped. */ }
+    }
     const run = recording.current;
     if (run) await finishRun(run, reason);
   }
   const stopRef = useRef(stopRecording); stopRef.current = stopRecording;
+  useEffect(() => window.lambdaDesktop?.onBeforeClose(async () => {
+    desktopClosing.current = true;
+    startGeneration.current++;
+    connectionGeneration.current++;
+    const stopped = stopRef.current('App geschlossen');
+    await Promise.allSettled([stopped, ...inFlight.current, ...finishing.current]);
+    const closing = transport.current;
+    transport.current = null;
+    try { await closing?.close(); }
+    finally { await Promise.allSettled([...finishing.current]); }
+  }), []);
   useEffect(() => {
     const timer = setInterval(() => {
       const date = Date.now(); setNow(date);
@@ -155,7 +206,8 @@ export default function App() {
     await stopRecording('Verbindung unterbrochen');
   }
   async function connect(kind: 'usb' | 'ble' | 'demo') {
-    if (busyRef.current || transport.current) return;
+    if (desktopClosing.current || busyRef.current || transport.current) return;
+    const complete = beginOperation();
     busyRef.current = true;
     const generation = ++connectionGeneration.current;
     setBusy(true); setMessage(''); parser.current.reset(); setRejected(0); latestRef.current = null; setLatest(null); setPoints([]);
@@ -169,10 +221,11 @@ export default function App() {
       setConnection(opened.name);
       lastArrival.current = Date.now();
     } catch (error) { setMessage(explain(error)); }
-    finally { busyRef.current = false; setBusy(false); }
+    finally { busyRef.current = false; setBusy(false); complete(); }
   }
   async function disconnect() {
-    if (busyRef.current) return;
+    if (desktopClosing.current || busyRef.current) return;
+    const complete = beginOperation();
     busyRef.current = true; setBusy(true);
     const closing = transport.current;
     transport.current = null; connectionGeneration.current++;
@@ -184,13 +237,15 @@ export default function App() {
     finally {
       try { await closing?.close(); } catch (error) { failure ??= error; }
       busyRef.current = false; setBusy(false);
+      complete();
     }
     if (failure) setMessage(explain(failure));
   }
   async function startRecording() {
     const source = transport.current;
     const canRecord = () => !!latestRef.current?.valid && Date.now() - latestRef.current.timestamp <= 3000 && document.visibilityState !== 'hidden';
-    if (starting.current || busyRef.current || !source || recording.current || !canRecord()) return;
+    if (desktopClosing.current || starting.current || busyRef.current || !source || recording.current || !canRecord()) return;
+    const complete = beginOperation();
     starting.current = true; setRecordingBusy(true);
     const generation = connectionGeneration.current;
     const attempt = ++startGeneration.current;
@@ -204,12 +259,15 @@ export default function App() {
       recording.current = { session, queue: Promise.resolve(session), stopped: false, failed: false };
       setActive({ ...session });
     } catch (error) { setMessage(`Aufzeichnung konnte nicht starten: ${explain(error)}`); }
-    finally { starting.current = false; setRecordingBusy(false); }
+    finally { starting.current = false; setRecordingBusy(false); complete(); }
   }
   async function download(session: Session) {
     try {
       const samples = await readSamples(session.id);
-      const content = exportCsv(samples, session.stoich, session.startedAt, session.source);
+      const vcds = await readVcdsSamples(session.id);
+      const content = vcds.length && session.vcdsChannels?.length
+        ? exportCombinedCsv(samples, vcds, session.vcdsChannels, session)
+        : exportCsv(samples, session.stoich, session.startedAt, session.source);
       const filename = `LambdaPro_${session.source.startsWith('Demo') ? 'DEMO_' : ''}${new Date(session.startedAt).toISOString().replace(/[:.]/g, '-')}.csv`;
       if (native) {
         const file = await Filesystem.writeFile({ path: filename, data: content, directory: Directory.Cache, encoding: Encoding.UTF8 });
@@ -230,6 +288,7 @@ export default function App() {
     <section className="intro"><div><div className="eyebrow">DEIN GEMISCH. IM BLICK.</div><h1>Jeder Messwert zählt.</h1><p>Live messen, lokal aufzeichnen und als CSV mitnehmen.</p></div><div className={`state-pill ${ready ? 'good' : ''}`}>{active ? <><span className="record-dot"/> REC {time(now - active.startedAt)}</> : stateLabel}</div></section>
     {demo && <div className="notice demo-banner">DEMO · Simulierte Messwerte. Aufzeichnungen werden als Demo gekennzeichnet.</div>}
     {message && <div className="notice" role="alert">{message}<button className="dismiss" onClick={() => setMessage('')} aria-label="Hinweis schließen">×</button></div>}
+    <UpdatePanel recording={!!active || recordingBusy}/>
     <DisplayModeTabs value={displayMode} onChange={setDisplayMode}/>
     <div className="dashboard">
       <LiveDisplay mode={displayMode} latest={latest} ready={ready} stateLabel={stateLabel} diagnosis={latest && !stale ? latest.diagnosis : 'Gültige Messwerte erscheinen nach dem Start der Sonde.'} stoich={shownStoich} demo={demo} chart={<Chart samples={points} now={now}/>}/>
@@ -238,7 +297,9 @@ export default function App() {
       <section className={`panel plot ${displayMode === 'chart' ? 'chart-summary-only' : ''}`}><div className="panel-top"><span>{displayMode === 'chart' ? 'MESSSTATISTIK' : 'LAMBDA-VERLAUF'}</span><span>Letzte 60 Sekunden</span></div>{displayMode !== 'chart' && <Chart samples={points} now={now}/>}<div className="stats"><div><span>Minimum</span><strong>{number(summary.min, 3)}</strong></div><div><span>Durchschnitt</span><strong>{number(summary.average, 3)}</strong></div><div><span>Maximum</span><strong>{number(summary.max, 3)}</strong></div><div><span>Gültige Werte{active ? ' · Aufnahme' : ' · Verlauf'}</span><strong>{summary.count}</strong></div></div></section>
       <section className="panel recorder"><div className="panel-top"><span>DATENLOGGER</span><span>02</span></div><span className={`rec-icon ${active ? 'recording' : ''}`}>●</span><h2>{active ? 'Aufzeichnung läuft' : 'Bereit, wenn du es bist.'}</h2><p>{active ? `${active.count} Datensätze · ${time(now - active.startedAt)} · lokal gespeichert` : 'Messwerte und Fehlerzustände bleiben lokal auf diesem Gerät.'}</p><button className={active ? 'stop-button' : 'primary'} disabled={recordingBusy || (!active && !ready)} onClick={() => active ? void stopRecording().catch(error => setMessage(explain(error))) : void startRecording()}>{recordingBusy ? 'Aufzeichnung startet …' : active ? 'Aufzeichnung stoppen' : 'Aufzeichnung starten'}</button><small>App während der Aufnahme im Vordergrund lassen.</small></section>
     </div>
-    <section className="panel history"><div className="panel-top"><span>DEINE MESSUNGEN</span><span>{sessions.length} gespeichert</span></div>{sessions.length === 0 ? <div className="empty"><span>↳</span><p>Hier beginnt dein Messarchiv.<small>Starte eine Aufzeichnung, um deine erste Messung zu sichern.</small></p></div> : sessions.map(session => <div className="session" key={session.id}><div className="session-symbol">λ</div><div className="session-name"><strong>{new Date(session.startedAt).toLocaleString('de-DE')}</strong><small>{session.source} · AFR-Faktor {number(session.stoich)}{!session.endedAt ? ' · Unvollständig, gespeicherte Werte verfügbar' : ` · ${time(session.endedAt - session.startedAt)}`}</small></div><span className="session-count">{session.count} Werte</span><button className="secondary" onClick={() => void download(session)}>CSV exportieren ↗</button></div>)}</section>
-    <footer><span>Lambda Pro <b>1.0</b> · Deine Messungen bleiben auf deinem Gerät.</span><span>{rejected ? `${rejected} unlesbare Zeilen verworfen` : 'Display und Sondenregelung arbeiten eigenständig.'}</span></footer>
+    <VcdsPanel recording={!!active || recordingBusy} onSamples={persistVcds}/>
+    <section className="panel history"><div className="panel-top"><span>DEINE MESSUNGEN</span><span>{sessions.length} gespeichert</span></div>{sessions.length === 0 ? <div className="empty"><span>↳</span><p>Hier beginnt dein Messarchiv.<small>Starte eine Aufzeichnung, um deine erste Messung zu sichern.</small></p></div> : sessions.map(session => <div className="session" key={session.id}><div className="session-symbol">λ</div><div className="session-name"><strong>{new Date(session.startedAt).toLocaleString('de-DE')}</strong><small>{session.source} · AFR-Faktor {number(session.stoich)}{!session.endedAt ? ' · Unvollständig, gespeicherte Werte verfügbar' : ` · ${time(session.endedAt - session.startedAt)}`}{session.vcdsCount ? ` · ${session.vcdsCount} VCDS-Zeilen` : ''}</small></div><span className="session-count">{session.count} Werte</span><button className="secondary" onClick={() => setReviewSession(session)}>Aufnahme prüfen</button><button className="secondary" onClick={() => void download(session)}>CSV exportieren ↗</button></div>)}</section>
+    <RecordingReview session={reviewSession} onClose={() => setReviewSession(null)}/>
+    <footer><span>Lambda Pro <b>{APP_VERSION}</b> · Deine Messungen bleiben auf deinem Gerät.</span><span>{rejected ? `${rejected} unlesbare Zeilen verworfen` : 'Display und Sondenregelung arbeiten eigenständig.'}</span></footer>
   </main>;
 }

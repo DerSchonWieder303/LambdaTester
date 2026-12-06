@@ -1,7 +1,35 @@
-Lambda Pro 1.0 – UNO R3 / Controlduino 01S01V00
-Stand: 05.12.2026
+Lambda Pro 1.1 – UNO R3 / Controlduino 01S01V00
+Stand: 06.12.2026
 
-Start unter Windows
+Neu: Updates, Aufnahmeprüfung und VCDS
+
+"Nach Updates suchen" prüft die zentrale Updatequelle für Windows, Android
+und iOS. Windows lädt Setup oder portable EXE passend zur laufenden Variante;
+Android lädt eine APK, iOS öffnet die Quelle in AltStore Classic.
+Die Installation wird außerhalb einer laufenden Aufnahme gestartet.
+Beim ersten Wechsel von 1.0 auf 1.1 die neue App einmal manuell installieren.
+
+Im Messarchiv öffnet "Aufnahme prüfen" die ganze Aufnahme als Timeline.
+Cursor ziehen, Schieberegler oder Pfeiltasten verwenden: Angezeigt werden
+Originalmesspunkte samt gespeicherten Werten und AFR-Faktor. Lücken bleiben
+sichtbar. VCDS-Werte am Cursor dürfen höchstens drei Sekunden zurückliegen.
+
+Unter Windows kann eine laufende VCDS-CSV zusätzlich gelesen werden.
+Bedienung und Zeitabgleich: docs/VCDS.txt. VCDS ist auf diesem PC noch nicht
+installiert; der Dateizugriff wird mit eigenen Testdateien geprüft.
+
+Fertige Windows-Anwendung (06.12.2026)
+
+LambdaPro-1.1.0-Setup-x64.exe installiert die Windows-Anwendung.
+LambdaPro-1.1.0-Portable-x64.exe startet ohne Installation. Beide Varianten
+enthalten ihre App-Laufzeit und brauchen kein separat installiertes Node.js.
+Vier Ansichten, Bluetooth-Geräteauswahl, USB-Empfang, Datenlogger und CSV.
+Das Messarchiv bleibt bei einem Neustart erhalten; laufende Aufnahmen
+werden beim normalen Schließen der EXE abgeschlossen und gesichert.
+Ausgaben: artifacts/windows/. Anleitung: desktop/README.txt.
+Die lokale Testversion ist nicht mit einem Windows-Codezertifikat signiert.
+
+Entwicklungsstart unter Windows
 
 Start-LambdaPro.cmd doppelt anklicken. Die App startet lokal unter
 http://127.0.0.1:4173 und öffnet ein eigenes Edge-App-Fenster.

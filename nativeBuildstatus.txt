@@ -1,5 +1,23 @@
 Lambda Pro 1.0.0 – Native Projekte
-Stand: 05.12.2026
+Stand: 06.12.2026
+
+Windows
+- Eigenständige Windows-x64-App mit Electron 45.6.1 gebaut.
+- electron-builder 26.18.0 erzeugt NSIS-Setup und portable EXE.
+- Dateien: artifacts/windows/LambdaPro-1.0.0-Setup-x64.exe sowie
+  LambdaPro-1.0.0-Portable-x64.exe. Keine Windows-Codesignatur vorhanden.
+- Laufzeit enthalten; Windows-PowerShell-Fallback statt verpflichtendem PS7.
+- Vier Ansichten, Aufnahme, CSV-Export, isolierte Bluetooth-Geräteauswahl,
+  dauerhafter Messspeicher und sauberes Beenden während einer Aufnahme geprüft.
+- 45 Unit-Tests, 13 USB-Servertests und alle acht Desktop-Prüfschritte grün.
+  Portable Erststart/Extraktion und Ende der App separat erfolgreich geprüft.
+- Der verpackte Inhalt enthält nur Appcode, Webdateien, USB-Worker, Icon und
+  ws; keine Messdaten, SDKs oder Signierschlüssel. Prüfberichte:
+  artifacts/windows/validation/.
+- Ein UNO wurde beim EXE-Test nicht erkannt; echter USB-/BLE-Empfang mit
+  dieser EXE ist noch am angeschlossenen Shield zu prüfen. Die früheren
+  Hardwaretests der Web-/Mobilversion sind unten beschrieben.
+- Bauen: npm run build:windows (Windows mit Node ab 22.12).
 
 Android
 - Capacitor 7.6.11-Projekt mit App-ID de.famweisenbach.lambdapro erzeugt.

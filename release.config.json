@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "version": "1.1.0",
+  "build": 2,
+  "repository": "DerSchonWieder303/LambdaTester",
+  "bundleIdentifier": "de.famweisenbach.lambdapro",
+  "minimumIOSVersion": "14.0",
+  "releaseNotes": "Update-Prüfung für Windows, Android und iPhone. Gespeicherte Aufnahmen mit Timeline und Cursor prüfen. Windows kann parallel numerische Drehzahl- und MWB-Werte aus einer VCDS-CSV-Logdatei aufzeichnen und gemeinsam exportieren."
+}

@@ -1,9 +1,11 @@
 import type { Sample } from './core/telemetry';
+import type { VcdsChannel, VcdsSample } from './core/vcds';
 
 export interface Session {
   id: string; startedAt: number; endedAt: number | null; source: string;
   stoich: number; count: number; validCount: number; min: number | null;
   max: number | null; average: number | null; reason: string;
+  vcdsChannels?: VcdsChannel[]; vcdsCount?: number;
 }
 let database: Promise<IDBDatabase> | undefined;
 function db() {
@@ -91,5 +93,32 @@ export const listSessions = () => transaction<Session[]>(['sessions'], 'readonly
 });
 export const readSamples = (id: string) => transaction<Sample[]>(['samples'], 'readonly', (tx, done) => {
   const request = tx.objectStore('samples').index('session').getAll(id);
-  request.onsuccess = () => done(request.result.map(row => row.sample));
+  request.onsuccess = () => done(request.result.filter(row => row.sample).map(row => row.sample));
+});
+
+/** Additional VCDS rows use the existing indexed store, leaving old records intact. */
+export function saveVcdsSamples(id: string, samples: VcdsSample[], channels: VcdsChannel[]): Promise<Session> {
+  return transaction<Session>(['sessions', 'samples'], 'readwrite', (tx, done, abort) => {
+    const sessions = tx.objectStore('sessions');
+    const request = sessions.get(id);
+    request.onsuccess = () => {
+      try {
+        const current = request.result as Session | undefined;
+        if (!current || current.endedAt !== null) { abort(new Error('Aufzeichnung fehlt oder ist bereits beendet')); return; }
+        if (samples.some(sample => !Number.isFinite(sample.timestamp) || !Number.isFinite(sample.elapsedMs))) {
+          abort(new Error('Ungültiger VCDS-Zeitstempel')); return;
+        }
+        const known = new Map((current.vcdsChannels ?? []).map(channel => [channel.id, channel]));
+        channels.forEach(channel => known.set(channel.id, channel));
+        const updated = { ...current, vcdsChannels: [...known.values()], vcdsCount: (current.vcdsCount ?? 0) + samples.length };
+        for (const vcds of samples) tx.objectStore('samples').add({ session: id, vcds });
+        sessions.put(updated); done(updated);
+      } catch (error) { abort(error); }
+    };
+  });
+}
+export const readVcdsSamples = (id: string) => transaction<VcdsSample[]>(['samples'], 'readonly', (tx, done) => {
+  const request = tx.objectStore('samples').index('session').getAll(id);
+  request.onsuccess = () => done(request.result.filter(row => row.vcds).map(row => row.vcds)
+    .sort((a, b) => a.timestamp - b.timestamp));
 });

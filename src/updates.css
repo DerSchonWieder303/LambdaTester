@@ -1,0 +1,31 @@
+.updates-panel { margin-top: 20px; padding: 24px; }
+.updates-header, .updates-check, .updates-release-heading { display: flex; align-items: center; justify-content: space-between; gap: 18px; }
+.updates-eyebrow { color: #8ca399; font-size: 10px; font-weight: 650; letter-spacing: .16em; }
+.updates-panel h2 { margin: 8px 0 0; font-size: 17px; font-weight: 550; letter-spacing: -.3px; }
+.updates-installed { color: #e6eee9; font-size: 13px; white-space: nowrap; text-align: right; }
+.updates-installed small { display: block; color: #8ca399; font-size: 10px; margin-top: 4px; }
+.updates-check { margin-top: 20px; }
+.updates-check p { margin: 0; color: #a6b8ae; font-size: 12px; line-height: 1.6; }
+.updates-check button { flex-shrink: 0; }
+.updates-release { margin-top: 18px; padding: 18px; border: 1px solid #345342; border-radius: 12px; background: #19271f; }
+.updates-release-heading strong { color: #def2e5; font-size: 13px; }
+.updates-release-heading strong span { color: #99b4a3; font-weight: 450; }
+.updates-release-heading small { color: #91aa9c; font-size: 10px; }
+.updates-notes { margin: 13px 0 17px; white-space: pre-wrap; overflow-wrap: anywhere; color: #becfc4; font-size: 12px; line-height: 1.65; }
+.updates-download { display: inline-flex; align-items: center; gap: 18px; padding: 11px 15px; border: 0; border-radius: 8px; background: #42d39a; color: #10271d; font-size: 12px; font-weight: 650; text-decoration: none; cursor: pointer; }
+.updates-download:hover { background: #6be0b2; }
+.updates-download[aria-disabled="true"] { background: #33493e; color: #b6c8bd; }
+.updates-download:focus-visible { outline: 2px solid #a8f3cb; outline-offset: 3px; }
+.updates-panel .updates-install-note { max-width: 720px; margin: 12px 0 0; font-size: 11px; line-height: 1.6; color: #91aa9c; }
+.updates-hint { margin: 14px 0 0; color: #edcc91; font-size: 12px; line-height: 1.6; }
+.updates-last-check { margin: 14px 0 0; color: #71897c; font-size: 10px; }
+@media (max-width: 650px) {
+  .updates-panel { padding: 18px; }
+  .updates-check, .updates-release-heading { flex-direction: column; align-items: flex-start; gap: 12px; }
+  .updates-header { align-items: flex-start; gap: 12px; }
+  .updates-panel h2 { font-size: 15px; }
+  .updates-installed { font-size: 11px; }
+  .updates-check button { width: 100%; }
+  .updates-release { padding: 15px; }
+  .updates-download { width: 100%; justify-content: space-between; box-sizing: border-box; }
+}

@@ -1,0 +1,70 @@
+Lambda Pro – zentrale Updates vorbereiten
+
+release.config.json ist die zentrale Vorgabe für Version und Buildnummer.
+Der aktuelle Zielstand ist 1.1.0 / Build 2. Die Buildskripte müssen denselben
+Stand in Windows, Android und iOS verwenden; dieses Vorbereitungstool ändert
+keine nativen Versionen und liest keine Versionsressourcen aus App-Bundles.
+
+Aus dem Projektverzeichnis, nach Abschluss ALLER vier Builds:
+
+node tools/prepare-release.mjs --version 1.1.0 --build 2 --windows "PFAD\Setup.exe" --portable "PFAD\Portable.exe" --android "PFAD\App.apk" --ios "PFAD\App.ipa"
+
+Alle vier Dateien sind erforderlich. Das Tool prüft Dateityp, vorhandene
+EXE-/PE- bzw. ZIP-Kopfbytes, Größe und SHA256. Es kopiert ausschließlich diese
+vier Dateien mit festen Versionsnamen nach:
+
+output/publication/release-1.1.0/assets/
+  LambdaPro-1.1.0-Setup-x64.exe
+  LambdaPro-1.1.0-Portable-x64.exe
+  LambdaPro-Android-1.1.0.apk
+  LambdaPro-iOS-1.1.0.ipa
+
+Daneben werden latest.json, source.json, release-notes.txt und local-report.json
+vorbereitet. Der Bericht ist lokal und belegt keine Veröffentlichung.
+Ausgabedateien, SDKs, Signierschlüssel und Messdaten gehören nicht in den
+Quellcode-Commit. Das Tool führt keinerlei Netzwerk-, Git- oder Uploadaktion aus.
+
+Manifest-Vertrag
+
+latest.json enthält schemaVersion:1 und platforms.windows/android/ios.
+Jeder Plattformeintrag enthält version, build (Zahl), downloadUrl, releaseNotes
+(Text), publishedAt (UTC-ISO-Zeit), sha256 und bytes. Der primäre Windows-Link
+zeigt auf den Installer; windows.portable enthält dieselben Felder für die
+portable EXE. Alle Downloadlinks gehören ausschließlich zu:
+https://github.com/DerSchonWieder303/LambdaTester/releases/download/v1.1.0/
+
+Die vorgeschlagene UTC-Veröffentlichungszeit ist standardmäßig die Zeit der
+Vorbereitung. Für identische öffentliche Metadatendateien bei Wiederholung:
+  --published-at 2026-12-06T12:00:00.000Z
+Eine tatsächlich verwendete Veröffentlichungszeit selbst wählen; das Beispiel
+ist keine Behauptung, dass zu diesem Zeitpunkt veröffentlicht wurde.
+
+Optional prüft --artifact-manifest "build-metadata.json" zusätzlich bereit-
+gestellte Buildmetadaten. Format:
+{"artifacts":{"windows":{"version":"1.1.0","build":2},"portable":{"version":"1.1.0","build":2},"android":{"version":"1.1.0","build":2},"ios":{"version":"1.1.0","build":2}}}
+Jeder Eintrag darf außerdem sha256 und bytes zum Abgleich enthalten.
+Diese Prüfung vergleicht gelieferte Metadaten. Sie ist kein Beweis, dass die
+Datei intern dieselbe Bundle-Version hat. Insbesondere wird eine eventuell
+binäre IPA-Info.plist nicht mit einem improvisierten Parser interpretiert.
+Es findet keine Prüfung von Signaturen, Archivinhalt oder Installierbarkeit statt.
+
+Sichere Veröffentlichungsreihenfolge
+
+1. Neue Builds prüfen und das Vorbereitungstool erfolgreich ausführen.
+2. Alle vier Dateien aus assets/ unter dem GitHub-Release-Tag v1.1.0 hochladen.
+   Noch keine öffentliche Update-Quelle auf diese Dateien umstellen.
+3. Alle vier öffentlichen URLs abrufen und Größe/Hash mit local-report.json
+   vergleichen. Erst danach gilt das Release als vollständig bereitgestellt.
+4. Die vorbereitete latest.json als updates/latest.json veröffentlichen und
+   die vorbereitete source.json nach altstore/source.json übernehmen.
+   Diese Live-Dateien werden vom Vorbereitungstool NICHT verändert.
+5. Updateansicht der Apps bzw. die AltStore-Classic-Quelle aktualisieren.
+
+source.json behält die bestehende AltStore-Version 1.0.0 samt ursprünglichem
+Downloadlink. 1.1.0 / Build 2 wird mit neuer Größe und Prüfsumme vorangestellt.
+Die bisherigen Entitlements und Datenschutznutzungstexte bleiben erhalten.
+Das bedeutet weiterhin AltStore Classic und persönliches Apple-Signing;
+es macht die App weder zu einer AltStore-PAL-App noch zu einer signierten IPA.
+
+Weitere CLI-Optionen und Grenzen:
+  node tools/prepare-release.mjs --help

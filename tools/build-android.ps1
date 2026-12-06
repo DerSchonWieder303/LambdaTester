@@ -113,13 +113,17 @@ try {
             Invoke-Checked '.\gradlew.bat' $gradleArguments
         } finally { Pop-Location }
         $apk = Join-Path $projectRoot 'android\app\build\outputs\apk\debug\app-debug.apk'
-        $outputApk = Join-Path $artifactRoot 'LambdaPro-1.0.0-debug.apk'
+        $releaseVersion=(Get-Content -Raw (Join-Path $projectRoot 'package.json') | ConvertFrom-Json).version
+        $gradleConfig=Get-Content -Raw (Join-Path $projectRoot 'android\app\build.gradle')
+        $releaseBuild=[regex]::Match($gradleConfig,'versionCode\s+(\d+)').Groups[1].Value
+        if(-not $releaseVersion -or -not $releaseBuild){throw 'App-Version fehlt'}
+        $outputApk = Join-Path $artifactRoot ('LambdaPro-'+$releaseVersion+'-debug.apk')
         Copy-Item -LiteralPath $apk -Destination $outputApk -Force
         Invoke-Checked (Join-Path $sdkRoot 'build-tools\35.0.0\apksigner.bat') @('verify', '--verbose', '--print-certs', $outputApk)
         $badging = & (Join-Path $sdkRoot 'build-tools\35.0.0\aapt2.exe') dump badging $outputApk 2>&1
         if ($LASTEXITCODE -ne 0) { throw 'APK manifest inspection failed.' }
         $badging | Set-Content -LiteralPath (Join-Path $artifactRoot 'android-apk-manifest.txt') -Encoding utf8
-        foreach ($expected in @("package: name='de.famweisenbach.lambdapro'", "versionCode='1'", "versionName='1.0.0'", "sdkVersion:'23'", "targetSdkVersion:'35'", "uses-permission: name='android.permission.BLUETOOTH_SCAN'", "uses-permission: name='android.permission.BLUETOOTH_CONNECT'")) {
+        foreach ($expected in @("package: name='de.famweisenbach.lambdapro'", "versionCode='$releaseBuild'", "versionName='$releaseVersion'", "sdkVersion:'23'", "targetSdkVersion:'35'", "uses-permission: name='android.permission.BLUETOOTH_SCAN'", "uses-permission: name='android.permission.BLUETOOTH_CONNECT'")) {
             if (-not ($badging | Select-String -SimpleMatch $expected)) { throw "APK manifest check missing: $expected" }
         }
         $apkHash = (Get-FileHash -LiteralPath $outputApk -Algorithm SHA256).Hash.ToLowerInvariant()
@@ -127,7 +131,7 @@ try {
         [pscustomobject]@{
             built_utc = [DateTime]::UtcNow.ToString('o'); artifact = $outputApk; bytes = (Get-Item -LiteralPath $outputApk).Length
             sha256 = $apkHash; signature_verified = $true; signing = 'Android debug certificate'
-            application_id = 'de.famweisenbach.lambdapro'; version = '1.0.0'; min_sdk = 23; target_sdk = 35
+            application_id = 'de.famweisenbach.lambdapro'; version = $releaseVersion; build=[int]$releaseBuild; min_sdk = 23; target_sdk = 35
             build_tools = '35.0.0'; library_build_tools = '34.0.0'; gradle = '8.11.1'; android_gradle_plugin = '8.7.2'; offline = [bool]$Offline
         } | ConvertTo-Json -Depth 3 | Set-Content -LiteralPath (Join-Path $artifactRoot 'android-build-result.json') -Encoding utf8
         Write-Output "Installable debug APK: $outputApk"
