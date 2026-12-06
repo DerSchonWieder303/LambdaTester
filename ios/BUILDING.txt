@@ -1,18 +1,18 @@
 Lambda Pro – iPhone-Build und Installation
-Stand: 05.12.2026
+Stand: 06.12.2026
 
 Erfolgreicher unsignierter Gerätebuild
 
-Das Projekt verwendet Capacitor 7.6.11 und CocoaPods. Am 05.12.2026 wurde es
+Das Projekt verwendet Capacitor 7.6.11 und CocoaPods. Am 06.12.2026 wurde es
 im freigegebenen öffentlichen Repository DerSchonWieder303/LambdaTester auf
 einem macos-15-Runner mit Xcode 26.3 und CocoaPods 1.16.2 kompiliert.
-Build #2: https://github.com/DerSchonWieder303/LambdaTester/actions/runs/47571348901
-Quellcommit: b11f0ff1511218e78edf883464ccc9856a3dea13
-Alle 51 Workflow-Tests und das native ARM64-Archiv waren erfolgreich.
+Workflow #3: https://github.com/DerSchonWieder303/LambdaTester/actions/runs/47638200894
+Quellcommit: a64936c8998a35ba1f11ac36812ec8fe9943e150
+Alle 162 Workflow-Tests und das native ARM64-Archiv waren erfolgreich.
 Die IPA wurde heruntergeladen und auf App-ID/Version, ARM64, fehlende
 Signatur, Bluetooth-Nutzungstext, Privacy Manifest und Webdateien geprüft.
-IPA: 914145 Bytes; SHA256:
-c6626d077a51eb35447ddc854707b0c4b021ef55e2b2aaa24dff87107907980f
+IPA: Version1.1.0/Build2, 932677 Bytes; SHA256:
+b38cdd76955232ad44dfb904f73a2f33c9687d6a531c378d0b8aca785c73d06b
 Lokale Dateien und Prüfbericht: artifacts/mobile/ios/.
 Die Geräteinstallation und ein echter iPhone-BLE-Test stehen noch aus.
 

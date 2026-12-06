@@ -1,4 +1,31 @@
-Lambda Pro 1.0.0 – Native Projekte
+Lambda Pro 1.1.0 / Build 2 – Stand 06.12.2026
+
+- Zentrale Updateprüfung für Windows, Android und iOS implementiert.
+- Aufnahme-Timeline mit Cursor, Originalpunkten, Lücken und gespeicherten AFR.
+- Windows: VCDS-CSV lesend verfolgen, Zeitabgleich und numerische MWB/IDE
+  parallel speichern. Gemeinsamer Export und VCDS-Werte am Cursor.
+- 146 Unit-/Speichertests sowie 16 USB-/Dateilesertests erfolgreich.
+- Neue Bedienungstests für Timeline, Updates und mobile390px erfolgreich.
+- Windows1.1: acht verpackte App-Prüfschritte, sechs VCDS-Integrationsprüfungen
+  und 29 Paketprüfungen erfolgreich. Keine Messdaten oder Schlüssel enthalten.
+- Portable Erststart/Extraktion und normales Beenden mit frischem Profil
+  erfolgreich. Alle vier öffentlichen Release-Downloads byte/hashgeprüft:
+  https://github.com/DerSchonWieder303/LambdaTester/releases/tag/v1.1.0
+- Android1.1: APK signiert, gleiche Signatur wie1.0; Version1.1.0/Code2,
+  SDK23/35 und alle sieben enthaltenen Webdateien geprüft.
+- iOS1.1: GitHub-Workflow #3 mit 162 Tests und ARM64-Archiv erfolgreich:
+  https://github.com/DerSchonWieder303/LambdaTester/actions/runs/47638200894
+  Quellcommit a64936c8998a35ba1f11ac36812ec8fe9943e150.
+  IPA932677 Bytes, SHA256:
+  b38cdd76955232ad44dfb904f73a2f33c9687d6a531c378d0b8aca785c73d06b
+  Version1.1.0/Build2, App-ID, Datenschutz, fehlende Signatur und alle sieben
+  Webdateien geprüft. AltStore Classic signiert persönlich auf dem iPhone.
+- VCDS ist hier noch nicht installiert. VCDS-Dateischnittstelle mit eigenen
+  Testdateien geprüft; Fahrzeugmessung und iPhone-BLE-Gerätetest stehen aus.
+Prüfberichte: artifacts/windows/validation/, artifacts/mobile/ und ios/ darunter.
+Updateveröffentlichung: docs/UPDATES.txt. VCDS-Bedienung: docs/VCDS.txt.
+
+Historischer Buildstand 1.0.0 – Native Projekte
 Stand: 06.12.2026
 
 Windows

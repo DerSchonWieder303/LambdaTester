@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "sourceUrl": "https://raw.githubusercontent.com/DerSchonWieder303/LambdaTester/main/altstore/source.json",
+  "platforms": {
+    "windows": {
+      "version": "1.1.0",
+      "build": 2,
+      "downloadUrl": "https://github.com/DerSchonWieder303/LambdaTester/releases/download/v1.1.0/LambdaPro-1.1.0-Setup-x64.exe",
+      "releaseNotes": "Update-Prüfung für Windows, Android und iPhone. Gespeicherte Aufnahmen mit Timeline und Cursor prüfen. Windows kann parallel numerische Drehzahl- und MWB-Werte aus einer VCDS-CSV-Logdatei aufzeichnen und gemeinsam exportieren.",
+      "publishedAt": "2026-12-06T10:32:13.507Z",
+      "sha256": "a698150a028af13fff7cd093f044a55378fcd2d47b4ecdd2811fcc6ad3eb8de2",
+      "bytes": 121678891,
+      "portable": {
+        "version": "1.1.0",
+        "build": 2,
+        "downloadUrl": "https://github.com/DerSchonWieder303/LambdaTester/releases/download/v1.1.0/LambdaPro-1.1.0-Portable-x64.exe",
+        "releaseNotes": "Update-Prüfung für Windows, Android und iPhone. Gespeicherte Aufnahmen mit Timeline und Cursor prüfen. Windows kann parallel numerische Drehzahl- und MWB-Werte aus einer VCDS-CSV-Logdatei aufzeichnen und gemeinsam exportieren.",
+        "publishedAt": "2026-12-06T10:32:13.507Z",
+        "sha256": "9acd3653d8cb297521a7dcf7d7c930818b5597fa1a5ce36d6c943d7b13857e51",
+        "bytes": 110721617
+      }
+    },
+    "android": {
+      "version": "1.1.0",
+      "build": 2,
+      "downloadUrl": "https://github.com/DerSchonWieder303/LambdaTester/releases/download/v1.1.0/LambdaPro-Android-1.1.0.apk",
+      "releaseNotes": "Update-Prüfung für Windows, Android und iPhone. Gespeicherte Aufnahmen mit Timeline und Cursor prüfen. Windows kann parallel numerische Drehzahl- und MWB-Werte aus einer VCDS-CSV-Logdatei aufzeichnen und gemeinsam exportieren.",
+      "publishedAt": "2026-12-06T10:32:13.507Z",
+      "sha256": "f48950b51fdb037f726840c2cbb0b0a677072db0208f61294568c50df2ee8904",
+      "bytes": 4320198
+    },
+    "ios": {
+      "version": "1.1.0",
+      "build": 2,
+      "downloadUrl": "https://github.com/DerSchonWieder303/LambdaTester/releases/download/v1.1.0/LambdaPro-iOS-1.1.0.ipa",
+      "releaseNotes": "Update-Prüfung für Windows, Android und iPhone. Gespeicherte Aufnahmen mit Timeline und Cursor prüfen. Windows kann parallel numerische Drehzahl- und MWB-Werte aus einer VCDS-CSV-Logdatei aufzeichnen und gemeinsam exportieren.",
+      "publishedAt": "2026-12-06T10:32:13.507Z",
+      "sha256": "b38cdd76955232ad44dfb904f73a2f33c9687d6a531c378d0b8aca785c73d06b",
+      "bytes": 932677
+    }
+  }
+}
