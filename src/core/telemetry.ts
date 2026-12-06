@@ -7,10 +7,14 @@ export interface Sample {
   diagnosis: string;
   valid: boolean;
   raw: string;
+  /** Pico 2 W extension. Absent for the original UNO diagnostic stream. */
+  rpm?: number | null;
+  batteryPack?: number | null;
 }
 
 const MAX_LINE_LENGTH = 2048;
 const NUMBER_OR_MISSING = String.raw`(?:[+-]?\d+(?:\.\d+)?|-{5,})`;
+const PICO_EXTENSION = new RegExp(String.raw`^(.*?)[ \t]+RPM:[ \t]*(${NUMBER_OR_MISSING})[ \t]+Pack\[V\]:[ \t]*(${NUMBER_OR_MISSING})[ \t]*$`);
 // Matches the installed LCD firmware's diagnostic stream, not PLSE_3's binary protocol.
 const TELEMETRY_LINE = new RegExp(
   String.raw`^[ \t]*VBattery\[V\]:[ \t]*(${NUMBER_OR_MISSING})[ \t]+O2:[ \t]*(${NUMBER_OR_MISSING})[ \t]+Lambda:[ \t]*(${NUMBER_OR_MISSING})[ \t]+StateTx:[ \t]*(Measuring|Adjusting|Standby|Drying|Heating|Off|Error(?: state)?)[ \t]+Diagnosis:[ \t]*([^\r\n]+?)[ \t]*$`,
@@ -66,7 +70,14 @@ export class TelemetryParser {
   }
 
   private parseLine(raw: string, timestamp: number): Sample | null {
-    const match = TELEMETRY_LINE.exec(raw);
+    const extension = PICO_EXTENSION.exec(raw);
+    // Never hide malformed extension fields inside the free-form diagnosis.
+    if (!extension && /(?:RPM:|Pack\[V\]:)/.test(raw)) return null;
+    const rpm = extension ? parseValue(extension[2]) : undefined;
+    const batteryPack = extension ? parseValue(extension[3]) : undefined;
+    if (rpm !== undefined && rpm !== null && (!Number.isFinite(rpm) || rpm < 0 || rpm > 50000)) return null;
+    if (batteryPack !== undefined && batteryPack !== null && (!Number.isFinite(batteryPack) || batteryPack < 0 || batteryPack > 15)) return null;
+    const match = TELEMETRY_LINE.exec(extension?.[1] ?? raw);
     if (!match) return null;
     const battery = parseValue(match[1]);
     const oxygen = parseValue(match[2]);
@@ -79,7 +90,8 @@ export class TelemetryParser {
       && diagnosis === 'No failure, Diagnosis OK'
       && lambda !== null && lambda > 0
       && battery !== null && battery >= 10.8 && battery <= 16.5;
-    return { timestamp, battery, oxygen, lambda, state, diagnosis, valid, raw };
+    return { timestamp, battery, oxygen, lambda, state, diagnosis, valid, raw,
+      ...(extension ? { rpm, batteryPack } : {}) };
   }
 }
 
@@ -100,7 +112,9 @@ function csvNumber(value: number | null): string {
 export function exportCsv(samples: readonly Sample[], stoich: number, startedAt: number, source = ''): string {
   if (!Number.isFinite(stoich) || stoich <= 0) throw new RangeError('Stoichiometric AFR must be positive and finite.');
   if (!Number.isFinite(startedAt)) throw new RangeError('Start time must be finite.');
-  const rows = ['timestamp_utc;elapsed_ms;lambda;afr;oxygen_pct;battery_v;state;diagnosis;valid;source;afr_factor'];
+  const extended = samples.some(sample => 'rpm' in sample || 'batteryPack' in sample);
+  const rows = ['timestamp_utc;elapsed_ms;lambda;afr;oxygen_pct;battery_v;state;diagnosis;valid;source;afr_factor'
+    + (extended ? ';rpm;battery_pack_v' : '')];
   for (const sample of samples) {
     const date = new Date(sample.timestamp);
     const timestamp = Number.isFinite(date.getTime()) ? date.toISOString() : '';
@@ -118,6 +132,7 @@ export function exportCsv(samples: readonly Sample[], stoich: number, startedAt:
       sample.valid ? 'true' : 'false',
       csvText(source),
       csvNumber(stoich),
+      ...(extended ? [csvNumber(sample.rpm ?? null), csvNumber(sample.batteryPack ?? null)] : []),
     ].join(';'));
   }
   return `\uFEFF${rows.join('\r\n')}\r\n`;

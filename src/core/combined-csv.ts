@@ -8,6 +8,7 @@ const number = (value: number | null | undefined) => typeof value === 'number' &
 
 /** Preserve every event from both streams; never use future or stale channel values. */
 export function exportCombinedCsv(lambda: Sample[], vcds: VcdsSample[], channels: VcdsChannel[], session: Session): string {
+  const extended = lambda.some(sample => 'rpm' in sample || 'batteryPack' in sample);
   const events = [
     ...lambda.filter(s => Number.isFinite(s.timestamp)).map(sample => ({ timestamp: sample.timestamp, sample, vcds: undefined as VcdsSample | undefined })),
     ...vcds.filter(s => Number.isFinite(s.timestamp)).map(sample => ({ timestamp: sample.timestamp, sample: undefined as Sample | undefined, vcds: sample })),
@@ -16,6 +17,7 @@ export function exportCombinedCsv(lambda: Sample[], vcds: VcdsSample[], channels
     'timestamp_utc', 'elapsed_ms', 'lambda', 'afr', 'oxygen_pct', 'battery_v', 'state', 'diagnosis',
     'valid', 'source', 'afr_factor', 'event_source', 'vcds_elapsed_ms',
     ...channels.flatMap(channel => [`${channel.id}: ${channel.label}${channel.unit ? ` [${channel.unit}]` : ''}`, `${channel.id}_age_ms`]),
+    ...(extended ? ['pickup_rpm', 'battery_pack_v'] : []),
   ].map(text).join(';')];
   let latest: Sample | undefined;
   const values = new Map<string, { value: number | null; timestamp: number }>();
@@ -39,6 +41,7 @@ export function exportCombinedCsv(lambda: Sample[], vcds: VcdsSample[], channels
         const fresh = found && event.timestamp - found.timestamp <= 3000;
         return [number(fresh ? found.value : null), number(fresh ? event.timestamp - found.timestamp : null)];
       }),
+      ...(extended ? [number(freshLambda?.rpm), number(freshLambda?.batteryPack)] : []),
     ].join(';'));
   }
   return `\uFEFF${rows.join('\r\n')}\r\n`;

@@ -140,6 +140,10 @@ export default function RecordingReview({ session, onClose }: Props) {
           <div><span>VERSORGUNG</span><strong>{number(sample?.battery)} <em>V</em></strong><small>Gespeicherte Firmwareanzeige</small></div>
         </div>
         <div className="review-diagnostics"><div><span>GÜLTIGKEIT</span><strong className={valid ? 'review-valid' : 'review-invalid'}>{valid ? 'Gültig' : 'Ungültig'}</strong></div><div><span>FIRMWARESTATUS</span><strong>{sample?.state || '—'}</strong></div><div><span>DIAGNOSE</span><strong>{sample?.diagnosis || '—'}</strong></div></div>
+        {sample && ('rpm' in sample || 'batteryPack' in sample) && <div className="review-device-values">
+          <div><span>DREHZAHL · ZÜNDSIGNAL</span><strong>{number(sample.rpm, 0)} <em>1/min</em></strong><small>Originalwert dieses Messpunkts</small></div>
+          <div><span>AKKUSPANNUNG</span><strong>{number(sample.batteryPack)} <em>V</em></strong><small>3S-Akku, getrennt von der Sondenversorgung</small></div>
+        </div>}
         {hasVcds && <div className="review-vcds"><div className="review-section-heading"><h3>VCDS am Cursor</h3><span>Nur vergangene Werte, höchstens 3 Sekunden alt</span></div><div className="review-vcds-grid">{session.vcdsChannels!.map(channel => {
           const value = auxiliaryAtCursor(auxiliary, channel.id, timestamp);
           const rpm = rpmChannel(channel.label, channel.unit);

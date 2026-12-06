@@ -6,13 +6,13 @@ import type { VcdsSample } from '../src/core/vcds';
 
 const manifestUrl = 'https://raw.githubusercontent.com/DerSchonWieder303/LambdaTester/main/updates/latest.json';
 const sourceUrl = 'https://raw.githubusercontent.com/DerSchonWieder303/LambdaTester/main/altstore/source.json';
-const downloadUrl = 'https://github.com/DerSchonWieder303/LambdaTester/releases/download/v1.2.0/LambdaPro-Setup-1.2.0.exe';
+const downloadUrl = 'https://github.com/DerSchonWieder303/LambdaTester/releases/download/v1.3.0/LambdaPro-Setup-1.3.0.exe';
 const manifest = {
   schemaVersion: 1,
   sourceUrl,
   platforms: {
     windows: {
-      version: '1.2.0', build: 3, downloadUrl,
+      version: '1.3.0', build: 4, downloadUrl,
       releaseNotes: 'Timeline und Update-Prüfung für gespeicherte Messungen.',
       publishedAt: '2026-12-05T12:00:00Z', sha256: 'a'.repeat(64), bytes: 42 * 1048576,
     },
@@ -253,7 +253,7 @@ test('Windows-Update hat einen sichtbaren Link, sperrt ihn während der Aufnahme
   const panel = page.locator('.updates-panel');
   const link = panel.getByRole('link', { name: 'Update herunterladen' });
   await expect(panel.getByText('Eine neue Version ist verfügbar.', { exact: true })).toBeVisible();
-  await expect(panel.getByText('Version 1.2.0', { exact: false })).toBeVisible();
+  await expect(panel.getByText('Version 1.3.0', { exact: false })).toBeVisible();
   await expect(link).toBeVisible();
   await expect(link).toHaveAttribute('href', downloadUrl);
   await expect(link).toHaveAttribute('target', '_blank');

@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "version": "1.1.0",
-  "build": 2,
+  "version": "1.2.0",
+  "build": 3,
   "repository": "DerSchonWieder303/LambdaTester",
   "bundleIdentifier": "de.famweisenbach.lambdapro",
   "minimumIOSVersion": "14.0",
-  "releaseNotes": "Update-Prüfung für Windows, Android und iPhone. Gespeicherte Aufnahmen mit Timeline und Cursor prüfen. Windows kann parallel numerische Drehzahl- und MWB-Werte aus einer VCDS-CSV-Logdatei aufzeichnen und gemeinsam exportieren."
+  "releaseNotes": "Unterstützung für den Pico-2-W-Prototyp: Zünddrehzahl und separate Akkuspannung live anzeigen, gemeinsam aufzeichnen, am Timeline-Cursor prüfen und als CSV exportieren. Die bisherige UNO-Telemetrie bleibt kompatibel."
 }
